@@ -103,10 +103,18 @@ function isSurdoRow(row) {
 	return row.instruments.every((instr) => instr === "ls" || instr === "ms" || instr === "hs");
 }
 
-/** "Surdos" when all three play identically (matches the official sheetbook's "All Surdos"), otherwise the joined instrument names. */
+/**
+ * "Surdos" when all three play identically (matches the official sheetbook's "All Surdos"), otherwise the
+ * joined instrument names. Names too long for the 4cm label column are shortened: "Tous" for the three
+ * Surdos together with Repique, Caixa and Tamborim, "Petits instrus" for four or more instruments without any Surdo.
+ */
 function getRowLabel(row) {
 	if (isSurdoRow(row) && row.instruments.length === 3)
 		return "Surdos";
+	if ([ "ls", "ms", "hs", "re", "sn", "ta" ].every((instr) => row.instruments.includes(instr)))
+		return "Tous";
+	if (row.instruments.length >= 4 && row.instruments.every((instr) => !isSurdoRow({ instruments: [ instr ] })))
+		return "Petits instrus";
 	return row.instruments.map((instr) => INSTRUMENT_NAMES[instr]).join(" + ");
 }
 
