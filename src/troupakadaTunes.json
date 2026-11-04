@@ -142,7 +142,7 @@
 				"ms": "@ls",
 				"hs": "@ls",
 				"re": "  XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r   XX  r",
-				"sn": "X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r",
+				"sn": "r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r r r X r ",
 				"ta": "X  X  X X       X  X  X X      XX X   X X X   X X  X  X X   X     X   X   X   X X  X  X X         X   X   X   X  XXX XXX XXXX",
 				"ag": "o  o  a o       o  o  a o      oa o   o a o   o o  o  a o   a     o   o   o   o o  o  a o         o   o   o   o  aaa aaa aaaa",
 				"length": 32
@@ -161,10 +161,16 @@
 			"Tune",
 			"Break 1",
 			"Tune"
+		],
+		"categories": [
+			"troupakada",
+			"combatucada",
+			"frappas"
 		]
 	},
 	"Funk Combatucada": {
 		"categories": [
+			"troupakada",
 			"combatucada",
 			"frappas"
 		],
@@ -180,8 +186,40 @@
 				"ag": "o  a  o o o a a o  a  o o aaa   o  a  o o o a a o  a  o o aaa   ",
 				"sh": "X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.X.",
 				"length": 16
+			},
+			"Break 1": {
+				"ls": "X X     X X   X X X     X       X X     X X   X X X     X       ",
+				"ms": "@ls",
+				"hs": "@ls",
+				"re": "    X X     X       X X   X   X     X X     X       X X   XXX   ",
+				"sn": "@re",
+				"ta": "@re",
+				"ag": "@re",
+				"sh": "@re",
+				"length": 16
+			},
+			"Break 2": {
+				"ls": "X X X X X X X X ",
+				"ms": "@ls",
+				"hs": "@ls",
+				"re": "@ls",
+				"sn": "@ls",
+				"ta": "@ls",
+				"ag": "o o o o o o o o ",
+				"sh": "@ls",
+				"length": 4
 			}
-		}
+		},
+		"exampleSong": [
+			"Tune",
+			"Tune",
+			"Break 1",
+			"Tune",
+			"Tune",
+			"Break 2",
+			"Tune",
+			"Tune"
+		]
 	},
 	"Sambalek": {
 		"categories": [
@@ -256,13 +294,109 @@
 			}
 		}
 	},
-	"gfgfg": {
+	"BAIAO": {
+		"descriptionFilename": "baiao",
 		"patterns": {
 			"Tune": {
-				"ls": "ss sX  0",
-				"hs": "          X",
-				"length": 4
+				"lg": "X  X            X  X            X  X",
+				"mg": "         X XX",
+				"ta": " X   X   X   X   X",
+				"length": 32
 			}
 		}
+	},
+	"J'ai deux passions": {
+		"speed": 136,
+		"patterns": {
+			"Intro": {
+				"ls": "                X               ",
+				"sn": "XXXXXXXXX X X X X               ",
+				"length": 8
+			},
+			"A - Clave": {
+				"ls": "X   X   X   X   ",
+				"sn": "X  X  X   X X   ",
+				"length": 4,
+				"loop": true
+			},
+			"B - Couplet": {
+				"ls": "X   X   X   X   ",
+				"length": 4,
+				"loop": true
+			},
+			"D - Dense": {
+				"ls": "X   X   X   X   ",
+				"sn": "X  X. XX. XX. X ",
+				"length": 4,
+				"loop": true
+			},
+			"E - Sur les temps": {
+				"ls": "X   X   X   X   X   X   X   X   ",
+				"sn": "X   X   X   XX  X   X   X   X   ",
+				"length": 8,
+				"loop": true
+			},
+			"Break": {
+				"ls": "X  X  X X  X  X ",
+				"length": 4
+			},
+			"Break variante": {
+				"ls": "X  X  X X  X XX ",
+				"length": 4
+			},
+			"Break final": {
+				"ls": "X  X  X X  X    ",
+				"length": 4
+			},
+			"Arrêt": {
+				"ls": "X               ",
+				"length": 4
+			},
+			"Arrêt avec relance": {
+				"ls": "X           XX X",
+				"length": 4
+			}
+		},
+		"exampleSong": [
+			"Intro",
+			"A - Clave",
+			"A - Clave",
+			"A - Clave",
+			"A - Clave",
+			"A - Clave",
+			"A - Clave",
+			"Break",
+			"Arrêt",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"Break",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"B - Couplet",
+			"Break variante",
+			"Arrêt avec relance",
+			"D - Dense",
+			"D - Dense",
+			"D - Dense",
+			"D - Dense",
+			"D - Dense",
+			"D - Dense",
+			"Break variante",
+			"Arrêt",
+			"E - Sur les temps",
+			"E - Sur les temps",
+			"E - Sur les temps",
+			"Break final",
+			"Arrêt",
+			"Arrêt"
+		]
 	}
 }
