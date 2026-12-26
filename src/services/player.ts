@@ -1,4 +1,3 @@
-import { inflateRaw } from "pako";
 import Beatbox, { InstrumentReferenceObject, Pattern as RawPattern } from "beatbox.js";
 import audioFiles from "virtual:audioFiles";
 import config, { Instrument } from "../config";
@@ -6,8 +5,8 @@ import { Headphones, Mute, normalizePlaybackSettings, PlaybackSettings, Whistle 
 import { normalizePattern, Pattern } from "../state/pattern";
 import { getPatternFromState, State } from "../state/state";
 import { getEffectiveSongLength, SongParts } from "../state/song";
-import { decode } from "base64-arraybuffer";
 import { reactive } from "vue";
+import { installLimiter, registerAudioFiles, requestPlaybackAudioSession } from "./sounds";
 
 export interface BeatboxReference {
 	id: number;
@@ -19,17 +18,9 @@ export interface RawPatternWithUpbeat extends RawPattern {
 	upbeat: number
 }
 
-for(const i in audioFiles) {
-	const m = i.match(/^(.*?)_([a-f0-9]+)\.mp3$/i);
-	if (!m) {
-		// eslint-disable-next-line no-console
-		console.warn(`Unexpected audio file name: ${i}`);
-		continue;
-	}
-
-	const decompressed = inflateRaw(new Uint8Array(decode(audioFiles[i])));
-	void Beatbox.registerInstrument(`${m[1]}_${String.fromCodePoint(parseInt(m[2], 16))}`, decompressed.buffer as ArrayBuffer);
-}
+void registerAudioFiles(audioFiles);
+installLimiter();
+requestPlaybackAudioSession();
 
 let currentNumber = 0;
 
@@ -48,6 +39,7 @@ class CustomBeatbox extends Beatbox {
 		super.setPosition(position);
 		this.emit("setPosition");
 	}
+
 }
 
 export function createBeatbox(repeat: boolean): BeatboxReference {

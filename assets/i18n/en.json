@@ -187,7 +187,9 @@
 		"video": "Video",
 		"sounds": "Sounds",
 		"download-mp3": "Download as MP3",
-		"highlighted-break": "Featured break"
+		"highlighted-break": "Featured break",
+		"muted-instruments": "Some instruments are muted.",
+		"unmute-all": "Unmute all"
 	},
 	"highlighted-breaks": {
 		"title": "Featured breaks"
@@ -217,6 +219,32 @@
 	"mute-button": {
 		"mute-all": "Mute all instruments",
 		"unmute-all": "Unmute all instruments"
+	},
+	"my-instrument": {
+		"label": "My instrument",
+		"choose": "My instrument…",
+		"all": "All",
+		"all-tooltip": "Listen to all instruments",
+		"solo": "Solo",
+		"solo-tooltip": "Listen to my instrument only",
+		"without": "Without me",
+		"without-tooltip": "Listen to the others and play along"
+	},
+	"practice": {
+		"title": "Practice tools",
+		"button": "Practice",
+		"count-in": "Count in 4 beats before starting",
+		"loop-from": "Repeat from bar",
+		"loop-to": "to",
+		"loop-all": "Play all",
+		"loop-help": "One bar = 4 beats.",
+		"ramp": "Speed up gradually",
+		"ramp-step": "Add",
+		"ramp-every": "Every",
+		"ramp-rounds": "rounds",
+		"ramp-target": "Up to",
+		"ramp-help": "Starts at {{speed}} BPM, set in the playback settings.",
+		"ramp-too-low": "Already starting at {{speed}} BPM: pick a higher tempo."
 	},
 	"playback-settings-picker": {
 		"title": "Playback settings",

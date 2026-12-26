@@ -295,6 +295,7 @@
 		}
 	},
 	"BAIAO": {
+		"draft": true,
 		"descriptionFilename": "baiao",
 		"patterns": {
 			"Tune": {

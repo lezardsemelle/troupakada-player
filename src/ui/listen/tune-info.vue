@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 	import defaultTunes from "../../defaultTunes";
 	import config from "../../config";
-	import { clone, dataUriToBlobUrl, useRefWithOverride } from "../../utils";
+	import { dataUriToBlobUrl, useRefWithOverride } from "../../utils";
 	import { computed, ref, watch } from "vue";
 	import { injectStateRequired } from "../../services/state";
 	import PlaybackSettingsPicker from "../playback-settings/playback-settings-picker.vue";
@@ -9,6 +9,9 @@
 	import PatternPlaceholder, { PatternPlaceholderItem } from "../pattern-placeholder.vue";
 	import MaestrationSigns from "./maestration-signs.vue";
 	import vTooltip from "../utils/tooltip";
+	import { prepareDescriptionHtml } from "../../services/descriptions";
+	import { useListenSettings } from "./use-listen-settings";
+	import MyInstrumentPicker from "../playback-settings/my-instrument-picker.vue";
 	import { download, ExportType } from "../utils/export";
 	import { BeatboxReference, getPlayerById } from "../../services/player";
 	import { getLocalizedDisplayName, getTuneDescriptionHtml, T, useI18n } from "../../services/i18n";
@@ -33,12 +36,7 @@
 		if(!defaultTunes[props.tuneName]?.descriptionFilename)
 			return null;
 
-		const el = document.createElement("div");
-		el.innerHTML = getTuneDescriptionHtml(defaultTunes[props.tuneName].descriptionFilename!);
-		for (const link of el.querySelectorAll("a")) {
-			link.setAttribute("target", "_blank");
-		}
-		return el.innerHTML;
+		return prepareDescriptionHtml(getTuneDescriptionHtml(defaultTunes[props.tuneName].descriptionFilename!));
 	});
 
 	// Chrome refuses to navigate a link to a data: URL — troupakadaTunes.ts's own generated sheets are bundled
@@ -59,17 +57,9 @@
 		sheetUrl.value = blobUrl;
 	}, { immediate: true });
 
-	const playbackSettings = ref(clone(state.value.playbackSettings));
+	const defaultSpeed = computed(() => (tune.value && tune.value.speed) || config.defaultSpeed);
 
-	playbackSettings.value.speed = (tune.value && tune.value.speed) || config.defaultSpeed;
-
-	watch(() => props.tuneName, (tuneName, previousTuneName) => {
-		if(tune.value) {
-			let previousDefaultSpeed = previousTuneName && state.value.tunes[previousTuneName].speed || config.defaultSpeed;
-			if(playbackSettings.value.speed == previousDefaultSpeed)
-				playbackSettings.value.speed = tune.value.speed || config.defaultSpeed;
-		}
-	});
+	const playbackSettings = useListenSettings(() => props.tuneName, () => defaultSpeed.value);
 
 	const handleDownload = (patternName: string, playerRef: BeatboxReference) => {
 		void download({
@@ -115,10 +105,12 @@
 
 		<MaestrationSigns :tune-name="tuneName" />
 
-		<h2 v-if="tuneDescriptionHtml || tune.sheet" class="d-flex align-items-center">
+		<h2 v-if="defaultTunes[tuneName]?.descriptionFilename || tune.sheet" class="d-flex align-items-center">
 			<span class="flex-grow-1">{{i18n.t("tune-info.sounds")}}</span>
 			<PlaybackSettingsPicker v-model="playbackSettings" :default-speed="tune.speed" />
 		</h2>
+
+		<MyInstrumentPicker v-model:playbackSettings="playbackSettings" class="mb-3" />
 
 		<ExampleSongPlayer
 			v-if="tune.exampleSong"
@@ -132,7 +124,7 @@
 			:pattern-name="patternName"
 			:readonly="true"
 			:key="patternName"
-			:settings="playbackSettings"
+			v-model:settings="playbackSettings"
 			v-slot="{ getPlayer }"
 			:showEditorDialog="editPattern === patternName"
 			@update:showEditorDialog="handleEditorDialog(patternName, $event)"

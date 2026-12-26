@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 	import config, { Instrument } from "../../config";
-	import { BeatboxReference, createBeatbox, patternToBeatbox } from "../../services/player";
+	import { BeatboxReference, createBeatbox, getPlayerById, patternToBeatbox } from "../../services/player";
 	import { compressPattern, patternEquals, updateStroke } from "../../state/pattern";
 	import { normalizePlaybackSettings, PlaybackSettings, updatePlaybackSettings } from "../../state/playbackSettings";
 	import { createPattern, getPatternFromState } from "../../state/state";
@@ -19,7 +19,7 @@
 	import { isEqual } from "lodash-es";
 	import StrokeDropdown from "./stroke-dropdown.vue";
 	import { injectStateRequired } from "../../services/state";
-	import { computed, nextTick, ref, watch } from "vue";
+	import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 	import { showAlert, showConfirm } from "../utils/alert";
 	import vTooltip from "../utils/tooltip";
 	import { CustomPopover } from "../utils/popover.vue";
@@ -28,6 +28,10 @@
 	import HeadphonesButton from "../playback-settings/headphones-button.vue";
 	import AbstractPlayer, { PositionData } from "../utils/abstract-player.vue";
 	import { useI18n } from "../../services/i18n";
+	import { myInstrument } from "../../services/myInstrument";
+	import { addCountIn, BarRange, BEATS_PER_BAR, countIn, cutToBars, getBarCount, getRampSpeed, normalizeBarRange, SpeedRamp } from "../../services/practice";
+	import PracticePicker from "./practice-picker.vue";
+	import MyInstrumentPicker from "../playback-settings/my-instrument-picker.vue";
 
 	type StrokeDropdownInfo = {
 		instr: Instrument,
@@ -42,9 +46,15 @@
 		tuneName: string;
 		patternName: string;
 		readonly?: boolean;
+		/** Réglages de la page qui ouvre la grille (tempo, instruments coupés...). Par défaut, ceux du state. */
+		settings?: PlaybackSettings;
 	}>(), {
 		readonly: false
 	});
+
+	const emit = defineEmits<{
+		"update:settings": [settings: PlaybackSettings];
+	}>();
 
 	const i18n = useI18n();
 
@@ -52,9 +62,9 @@
 
 	const playerRef = ref<BeatboxReference>(props.player || createBeatbox(true));
 	const playbackSettings = ref<PlaybackSettings>({
-		...normalizePlaybackSettings(state.value.playbackSettings),
-		speed: pattern.value.speed,
-		loop: pattern.value.loop
+		...normalizePlaybackSettings(clone(props.settings ?? state.value.playbackSettings)),
+		speed: props.settings?.speed ?? pattern.value.speed,
+		loop: pattern.value.loop || !!props.settings?.loop
 	});
 	const currentStrokeDropdown = ref<StrokeDropdownInfo>();
 
@@ -65,11 +75,21 @@
 	const containerRef = ref<HTMLElement>();
 	const abstractPlayerRef = ref<InstanceType<typeof AbstractPlayer>>();
 
+	watch(playbackSettings, () => {
+		if (props.settings) {
+			// La boucle propre au pattern ne doit pas devenir un réglage de la page
+			const loop = pattern.value?.loop ? props.settings.loop : playbackSettings.value.loop;
+			const settings = { ...clone(playbackSettings.value), loop };
+			if (!isEqual(settings, props.settings))
+				emit("update:settings", settings);
+		}
+	}, { deep: true });
+
 	watch([
 		() => playbackSettings.value.volume,
 		() => playbackSettings.value.volumes
 	], () => {
-		if(playbackSettings.value.volume != state.value.playbackSettings.volume || !isEqual(playbackSettings.value.volumes, state.value.playbackSettings.volumes)) {
+		if(!props.settings && (playbackSettings.value.volume != state.value.playbackSettings.volume || !isEqual(playbackSettings.value.volumes, state.value.playbackSettings.volumes))) {
 			updatePlaybackSettings(state.value.playbackSettings, {
 				volume: playbackSettings.value.volume,
 				volumes: playbackSettings.value.volumes
@@ -87,10 +107,79 @@
 		}
 	}, { deep: true });
 
-	const rawPattern = computed(() => patternToBeatbox(pattern.value, playbackSettings.value));
+	const barCount = computed(() => getBarCount(pattern.value?.length ?? 0));
+	const requestedRange = ref<BarRange>();
+	const range = computed({
+		// La longueur du pattern peut changer après coup dans Composer
+		get: () => normalizeBarRange(requestedRange.value, barCount.value),
+		set: (range) => {
+			requestedRange.value = range;
+		}
+	});
+	const ramp = ref<SpeedRamp>();
+	/** Nombre de tours complets depuis le départ, pour le tempo progressif. */
+	const rounds = ref(0);
+	let lastBeat: number | undefined;
 
-	const handlePosition = ({ beat }: PositionData) => {
-		if(beat == null) {
+	const firstBeat = computed(() => range.value ? (range.value.from - 1) * BEATS_PER_BAR : 0);
+	const lastBeatExclusive = computed(() => range.value ? Math.min(range.value.to * BEATS_PER_BAR, pattern.value.length) : pattern.value.length);
+
+	const effectiveSettings = computed((): PlaybackSettings => ({
+		...playbackSettings.value,
+		speed: ramp.value ? getRampSpeed(playbackSettings.value.speed, ramp.value, rounds.value) : playbackSettings.value.speed,
+		loop: playbackSettings.value.loop || !!range.value || !!ramp.value
+	}));
+
+	const fullRawPattern = computed(() => patternToBeatbox(pattern.value, { ...playbackSettings.value, loop: effectiveSettings.value.loop }));
+
+	const rawPattern = computed(() => {
+		const raw = range.value ? cutToBars(fullRawPattern.value, range.value) : fullRawPattern.value;
+		return countIn.value ? addCountIn(raw, playbackSettings.value.volume) : raw;
+	});
+
+	// beatbox.js s'arrête en différé (fondu de 10 ms) et supporte mal de changer de pattern entre-temps
+	const stopping = ref(false);
+
+	const resetPosition = async () => {
+		const player = getPlayerById(playerRef.value.id);
+		rounds.value = 0;
+		lastBeat = undefined;
+		stopping.value = true;
+		try {
+			await player.stop();
+			player.setPosition(0);
+		} finally {
+			stopping.value = false;
+		}
+	};
+
+	// Ces réglages changent la durée de ce qui est joué : la position en cours n'a plus de sens, on repart du début.
+	// "sync" pour arrêter le lecteur avant qu'il ne reçoive le nouveau pattern.
+	watch([range, countIn], (value, oldValue) => {
+		if (!isEqual(value, oldValue))
+			void resetPosition();
+	}, { flush: "sync" });
+
+	// Ouverte pendant la lecture depuis la page, qui joue sans décompte
+	if (countIn.value)
+		void resetPosition();
+
+	watch([ramp, () => playbackSettings.value.speed], () => {
+		rounds.value = 0;
+	});
+
+	// Le lecteur est partagé avec la page, qui joue le pattern entier et sans décompte
+	onBeforeUnmount(() => void resetPosition());
+
+	const handlePosition = ({ beat, player }: PositionData) => {
+		if (beat == null)
+			rounds.value = 0;
+		else if (player.playing === 1 && lastBeat != null && beat < lastBeat)
+			rounds.value++;
+		lastBeat = beat;
+
+		// Pendant le décompte, aucun temps du pattern n'est encore joué
+		if(beat == null || isOutsideRange(beat)) {
 			containerRef.value!.querySelector(".beat.active")?.classList.remove("active");
 		} else {
 			const activeBeat = containerRef.value!.querySelector(".beat.active");
@@ -111,11 +200,17 @@
 		if (!pattern.value)
 			return 0;
 
-		const stroke = beat * pattern.value.time;
+		// Pendant le décompte, le repère attend sur la première case
+		const start = range.value ? firstBeat.value : -pattern.value.upbeat / pattern.value.time;
+		const stroke = Math.max(beat, start) * pattern.value.time;
 		const strokeIdx = Math.floor(stroke);
 		const strokeEl = containerRef.value!.querySelector<HTMLElement>(".stroke-i-"+strokeIdx);
 		return strokeEl ? (strokeEl.offsetLeft + strokeEl.offsetWidth * (stroke - strokeIdx)) : 0;
 	};
+
+	const getScrollInset = () => containerRef.value!.querySelector<HTMLElement>("tbody th")?.offsetWidth ?? 0;
+
+	const isOutsideRange = (beat: number) => !!range.value && (beat < firstBeat.value || beat >= lastBeatExclusive.value);
 
 	const getBeatClass = (i: number) => {
 		let positiveI = i;
@@ -127,6 +222,8 @@
 			ret.push("before-bar");
 		if(positiveI%4 == 0)
 			ret.push("after-bar");
+		if (isOutsideRange(i))
+			ret.push("outside-range");
 		return ret;
 	};
 
@@ -148,20 +245,23 @@
 
 		if(originalPattern.value && (originalPattern.value[instrumentKey][realI] || "").trim() != (pattern.value[instrumentKey][realI] || "").trim())
 			ret.push("has-changes");
+		if (isOutsideRange(i / pattern.value.time))
+			ret.push("outside-range");
 
 		return ret;
 	};
 
 	const setPosition = (event: MouseEvent) => {
 		let tr = event.target instanceof HTMLElement ? event.target.closest("tr") : undefined;
-		let firstBeat = tr?.querySelector("td.beat");
+		let firstBeatEl = tr?.querySelector("td.beat");
 
-		if (tr && firstBeat) {
-			let patternLength = pattern.value.length * config.playTime + pattern.value.upbeat * config.playTime / pattern.value.time;
+		if (tr && firstBeatEl) {
+			const upbeat = pattern.value.upbeat / pattern.value.time;
 			const trRect = tr.getBoundingClientRect();
-			const beatRect = firstBeat.getBoundingClientRect();
-			let pos = Math.floor(patternLength * (event.clientX - beatRect.left) / (tr.offsetWidth - beatRect.left + trRect.left));
-			abstractPlayerRef.value!.setPosition(pos);
+			const beatRect = firstBeatEl.getBoundingClientRect();
+			const beat = (pattern.value.length + upbeat) * (event.clientX - beatRect.left) / (tr.offsetWidth - beatRect.left + trRect.left) - upbeat;
+			lastBeat = undefined; // Revenir en arrière à la main n'est pas un tour de plus
+			abstractPlayerRef.value!.setBeat(isOutsideRange(beat) ? firstBeat.value : beat);
 		}
 	};
 
@@ -300,6 +400,10 @@
 			v-model:playbackSettings="playbackSettings"
 			:readonly="readonly"
 		>
+			<PracticePicker v-model:range="range" v-model:ramp="ramp" :bar-count="barCount" :speed="playbackSettings.speed" :tune-speed="pattern.speed" />
+			<strong v-if="ramp" class="bb-ramp-speed" role="status">{{effectiveSettings.speed}} BPM</strong>
+			<MyInstrumentPicker v-model:playbackSettings="playbackSettings" />
+
 			<slot />
 
 			<button v-if="canSaveToJson && isDev" type="button" class="btn btn-success" :disabled="saving" @click="saveToTroupakadaTunes()"><fa icon="save"/>{{" "}}{{i18n.t("pattern-player.save")}}</button>
@@ -310,7 +414,8 @@
 			<table class="bb-pattern-player" :class="`time-${pattern.time}`">
 				<thead>
 					<tr>
-						<td colspan="2" class="instrument-operations">
+						<th></th>
+						<td class="instrument-operations">
 							<MuteButton instrument="all" v-model:playbackSettings="playbackSettings"/>
 						</td>
 						<td v-for="i in upbeatBeats" :key="i" :colspan="i == 1 ? (pattern.upbeat-1) % pattern.time + 1 : pattern.time" class="beat" :class="getBeatClass(i-1 - upbeatBeats)" @click="setPosition($event)"><span>{{i - upbeatBeats}}</span></td>
@@ -318,7 +423,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="instrumentKey in config.instrumentKeys" :key="instrumentKey">
+					<tr v-for="instrumentKey in config.instrumentKeys" :key="instrumentKey" :class="{ 'my-instrument': instrumentKey === myInstrument }">
 						<th>{{config.instruments[instrumentKey].name()}}</th>
 						<td class="instrument-operations">
 							<HeadphonesButton :instrument="instrumentKey" v-model:playbackSettings="playbackSettings" groupSurdos />
@@ -342,7 +447,10 @@
 			<AbstractPlayer
 				:player="playerRef"
 				:rawPattern="rawPattern"
-				:playbackSettings="playbackSettings"
+				:playbackSettings="effectiveSettings"
+				:firstBeat="firstBeat"
+				:passive="stopping"
+				:getScrollInset="getScrollInset"
 				:getLeft="getPositionMarkerLeft"
 				@position="handlePosition"
 				ref="abstractPlayerRef"
@@ -433,6 +541,29 @@
 
 			tbody th, td.instrument-operations {
 				white-space: nowrap;
+			}
+
+			// Les noms d'instruments restent visibles quand la grille défile
+			th {
+				position: sticky;
+				left: 0;
+				z-index: 1;
+				background-color: var(--bs-body-bg);
+			}
+
+			.my-instrument {
+				// Dégradé uni : se superpose au fond opaque de la colonne figée
+				> * {
+					background-image: linear-gradient(var(--bb-my-instrument), var(--bb-my-instrument));
+				}
+
+				> .has-changes {
+					background-image: none;
+				}
+			}
+
+			.outside-range {
+				opacity: 0.3;
 			}
 
 			&.time-2 {

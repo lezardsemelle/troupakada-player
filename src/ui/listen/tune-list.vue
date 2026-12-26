@@ -4,6 +4,7 @@
 	import PatternListFilter, { Filter, filterPatternList } from "../pattern-list-filter.vue";
 	import Collapse from "../utils/collapse.vue";
 	import { getLocalizedDisplayName, useI18n } from "../../services/i18n";
+	import { isDraftTune } from "../../troupakadaTunes";
 	import { isFavorite, toggleFavorite } from "../../services/favorites";
 	import { highlightedBreaks, getHighlightedBreakKey, HIGHLIGHTED_BREAKS_TUNE_NAME } from "../../highlightedBreaks";
 
@@ -35,7 +36,7 @@
 
 	const filter = ref<Filter | undefined>(undefined);
 
-	const tuneList = computed(() => filterPatternList(state.value, filter.value));
+	const tuneList = computed(() => filterPatternList(state.value, filter.value).filter((tuneName) => !isDraftTune(tuneName)));
 
 	const tuneListRef = ref<HTMLElement | null>(null);
 

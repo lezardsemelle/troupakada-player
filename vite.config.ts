@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) => ({
 	define: {
 		'process.env.DISABLE_SW': String(mode === 'development')
 	},
+	resolve: {
+		// beatbox.js-export embarque sinon sa propre copie de beatbox.js, sans aucun son enregistré : MP3 exportés muets
+		dedupe: ['beatbox.js']
+	},
 	plugins: [
 		vuePlugin(),
 		mdPlugin({ mode: [Mode.HTML] }),

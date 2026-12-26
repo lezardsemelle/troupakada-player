@@ -17,6 +17,12 @@
 		rawPattern: RawPatternWithUpbeat;
 		playbackSettings: PlaybackSettings;
 		getLeft: (data: PositionData<false>) => number;
+		/** Si vrai, ne pilote plus le lecteur : un autre composant qui le partage (la grille ouverte) s'en charge. */
+		passive?: boolean;
+		/** Numéro du temps sur lequel commence rawPattern, s'il ne contient qu'une partie des notes affichées. */
+		firstBeat?: number;
+		/** Largeur masquée à gauche par une colonne figée, à éviter en suivant la lecture. */
+		getScrollInset?: () => number;
 	}>();
 
 	const emit = defineEmits<{
@@ -32,12 +38,12 @@
 		const player = getOrCreatePlayer();
 		const rawPosition = player.getPosition();
 		const position = player.playing || rawPosition > 0 ? Math.min(rawPosition, player._pattern.length) : undefined;
-		const beat = position != null ? (position - player._upbeat)/config.playTime : undefined;
+		const beat = position != null ? (position - player._upbeat)/config.playTime + (props.firstBeat ?? 0) : undefined;
 		emit("position", { position, beat, player });
 		if (position != null && beat != null) {
 			positionMarkerRef.value!.style.left = `${props.getLeft({ position, beat, player })}px`;
 			if (scroll) {
-				scrollToElement(positionMarkerRef.value!, true, force);
+				scrollToElement(positionMarkerRef.value!, true, force, props.getScrollInset?.());
 			}
 		}
 	};
@@ -99,7 +105,7 @@
 	});
 
 	watchSyncEffect(() => {
-		if (playerInst.value) {
+		if (playerInst.value && !props.passive) {
 			playerInst.value.setPattern(props.rawPattern);
 			playerInst.value.setUpbeat(props.rawPattern.upbeat);
 			playerInst.value.setBeatLength(60000/props.playbackSettings.speed/config.playTime);
@@ -113,7 +119,7 @@
 
 	const setBeat = (beat: number) => {
 		const player = getOrCreatePlayer();
-		setPosition(Math.floor(beat * config.playTime + player._upbeat));
+		setPosition(Math.max(0, Math.floor((beat - (props.firstBeat ?? 0)) * config.playTime + player._upbeat)));
 	};
 
 	defineExpose({

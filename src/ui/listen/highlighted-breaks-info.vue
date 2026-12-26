@@ -3,6 +3,11 @@
 	import { highlightedBreaks, getHighlightedBreakKey } from "../../highlightedBreaks";
 	import { injectStateRequired } from "../../services/state";
 	import PatternPlaceholder, { PatternPlaceholderItem } from "../pattern-placeholder.vue";
+	import { useListenSettings } from "./use-listen-settings";
+	import PlaybackSettingsPicker from "../playback-settings/playback-settings-picker.vue";
+	import MyInstrumentPicker from "../playback-settings/my-instrument-picker.vue";
+	import config from "../../config";
+	import { prepareDescriptionHtml } from "../../services/descriptions";
 	import vTooltip from "../utils/tooltip";
 	import { download, ExportType } from "../utils/export";
 	import { BeatboxReference, getPlayerById } from "../../services/player";
@@ -21,18 +26,9 @@
 	const state = injectStateRequired();
 	const i18n = useI18n();
 
-	function openLinksInNewTab(html: string): string {
-		const el = document.createElement("div");
-		el.innerHTML = html;
-		for (const link of el.querySelectorAll("a")) {
-			link.setAttribute("target", "_blank");
-		}
-		return el.innerHTML;
-	}
-
 	const introHtml = computed(() => {
 		const html = getHighlightedBreaksIntroHtml();
-		return html ? openLinksInNewTab(html) : null;
+		return html ? prepareDescriptionHtml(html) : null;
 	});
 
 	const items = computed(() => highlightedBreaks.map((entry) => {
@@ -42,11 +38,18 @@
 			...entry,
 			key: getHighlightedBreakKey(entry),
 			displayName: entry.name || `${getLocalizedDisplayName(tune.displayName || entry.tuneName)} (${getLocalizedDisplayName(pattern.displayName || entry.patternName)})`,
-			descriptionHtml: entry.descriptionFilename ? openLinksInNewTab(getBreakDescriptionHtml(entry.descriptionFilename)) : null
+			descriptionHtml: entry.descriptionFilename ? prepareDescriptionHtml(getBreakDescriptionHtml(entry.descriptionFilename)) : null
 		};
 	}));
 
 	const selectedItem = computed(() => items.value.find((item) => item.key === props.selectedKey) || items.value[0]);
+
+	// Tempo retenu par break, à partir de celui de son morceau
+	const defaultSpeed = computed(() => {
+		const item = selectedItem.value;
+		return item ? state.value.tunes[item.tuneName].patterns[item.patternName].speed : config.defaultSpeed;
+	});
+	const playbackSettings = useListenSettings(() => selectedItem.value?.key ?? "", () => defaultSpeed.value);
 
 	// Rien ou une clé invalide sélectionnée : retomber sur le premier break plutôt qu'une page vide,
 	// et refléter ce choix par défaut dans l'URL (via le v-model du parent) pour qu'elle reste correcte.
@@ -74,7 +77,15 @@
 		<template v-if="selectedItem">
 			<h2>{{selectedItem.displayName}}</h2>
 			<div v-if="selectedItem.descriptionHtml" v-html="selectedItem.descriptionHtml"></div>
+			<div class="d-flex align-items-start mb-3">
+				<MyInstrumentPicker v-model:playbackSettings="playbackSettings" class="flex-grow-1" />
+				<div class="flex-shrink-0">
+					<PlaybackSettingsPicker v-model="playbackSettings" :default-speed="defaultSpeed" :key="selectedItem.key" />
+				</div>
+			</div>
 			<PatternPlaceholder
+				:key="selectedItem.key"
+				v-model:settings="playbackSettings"
 				:tune-name="selectedItem.tuneName"
 				:pattern-name="selectedItem.patternName"
 				:readonly="true"

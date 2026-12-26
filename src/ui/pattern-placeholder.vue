@@ -41,6 +41,7 @@
 
 	const emit = defineEmits<{
 		"update:showEditorDialog": [show: boolean];
+		"update:settings": [settings: PlaybackSettings];
 		"dragStart": [];
 		"dragEnd": [];
 	}>();
@@ -170,6 +171,7 @@
 			:rawPattern="rawPattern"
 			:playbackSettings="playerPlaybackSettings"
 			:getLeft="getPositionMarkerLeft"
+			:passive="showEditorDialog"
 			ref="abstractPlayerRef"
 		/>
 
@@ -180,6 +182,8 @@
 			:tune-name="tuneName"
 			:pattern-name="patternName"
 			:player-ref="abstractPlayerRef?.playerRef"
+			:settings="settings"
+			@update:settings="emit('update:settings', $event)"
 		/>
 	</div>
 </template>

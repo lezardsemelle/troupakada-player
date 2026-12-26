@@ -14,6 +14,17 @@ const tuneSheetUrls = Object.fromEntries(
 		.map(([path, module]) => [path.match(/([^/]+)\.pdf$/)![1], module.default])
 );
 
+type TroupakadaTune = RawTune & {
+	/** Morceau pas encore fini : absent de la liste d'Écouter, toujours visible dans Composer. */
+	draft?: boolean;
+};
+
+const drafts = new Set(Object.entries(tunesData as Record<string, TroupakadaTune>).filter(([, tune]) => tune.draft).map(([tuneName]) => tuneName));
+
+export function isDraftTune(tuneName: string): boolean {
+	return drafts.has(tuneName);
+}
+
 /**
  * Morceaux composés par Troup'akada d'Échirolles, séparés du reste de rawTunes (defaultTunes.ts,
  * dérivé du projet upstream ror-player) pour que les mises à jour de ce fichier — notamment via

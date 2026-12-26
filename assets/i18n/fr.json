@@ -231,7 +231,9 @@
         "download-mp3": "Télécharger en MP3",
         "notation": "Notation",
         "notation-info": "Cliquer sur le {{pen}} sur les breaks ci-dessous pour voir les notes.",
-        "highlighted-break": "Break à la une"
+        "highlighted-break": "Break à la une",
+        "muted-instruments": "Certains instruments sont coupés.",
+        "unmute-all": "Tout réactiver"
     },
     "highlighted-breaks": {
         "title": "Breaks à la une"
@@ -252,6 +254,32 @@
     "mute-button": {
         "unmute-all": "Rétablir le son de tous les instruments",
         "mute-all": "Mettre en sourdine tous les instruments"
+    },
+    "my-instrument": {
+        "label": "Mon instrument",
+        "choose": "Mon instrument…",
+        "all": "Tous",
+        "all-tooltip": "Écouter tous les instruments",
+        "solo": "Seul",
+        "solo-tooltip": "Écouter mon instrument seul",
+        "without": "Sans moi",
+        "without-tooltip": "Écouter les autres et jouer par-dessus"
+    },
+    "practice": {
+        "title": "Outils de travail",
+        "button": "Travailler",
+        "count-in": "Décompte de 4 temps avant le départ",
+        "loop-from": "Répéter de la mesure",
+        "loop-to": "à",
+        "loop-all": "Tout jouer",
+        "loop-help": "Une mesure = 4 temps.",
+        "ramp": "Accélérer petit à petit",
+        "ramp-step": "Ajouter",
+        "ramp-every": "Tous les",
+        "ramp-rounds": "tours",
+        "ramp-target": "Jusqu'à",
+        "ramp-help": "Départ à {{speed}} BPM, à régler dans les paramètres de lecture.",
+        "ramp-too-low": "Le départ est déjà à {{speed}} BPM : choisis un tempo plus haut."
     },
     "playback-settings-picker": {
         "title": "Paramètres de lecture",

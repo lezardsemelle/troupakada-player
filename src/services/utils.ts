@@ -11,7 +11,8 @@ declare global {
 	}
 }
 
-export function scrollToElement(element: HTMLElement, scrollFurther: boolean = false, force: boolean = false): void {
+/** @param leftInset Largeur masquée à gauche par une colonne figée */
+export function scrollToElement(element: HTMLElement, scrollFurther: boolean = false, force: boolean = false, leftInset: number = 0): void {
 	if(!element._bbScroll) {
 		let left = 0;
 		let curEl: HTMLElement | null = element.offsetParent as HTMLElement;
@@ -47,9 +48,9 @@ export function scrollToElement(element: HTMLElement, scrollFurther: boolean = f
 	if(!element._bbScroll.scrollingDisabled) {
 		if(left + element.offsetWidth > element._bbScroll.parent.scrollLeft + element._bbScroll.parent.offsetWidth * (1-fac1))
 			element._bbScroll.parent.scroll({ left: left + element.offsetWidth - element._bbScroll.parent.offsetWidth * (1-fac2), behavior: 'smooth' });
-		else if(left < element._bbScroll.parent.scrollLeft)
-			element._bbScroll.parent.scroll({ left: left - element._bbScroll.parent.offsetWidth * fac2, behavior: 'smooth' });
-	} else if(left >= element._bbScroll.parent.scrollLeft && left + element.offsetWidth <= element._bbScroll.parent.scrollLeft + element._bbScroll.parent.offsetWidth)
+		else if(left < element._bbScroll.parent.scrollLeft + leftInset)
+			element._bbScroll.parent.scroll({ left: left - leftInset - (element._bbScroll.parent.offsetWidth - leftInset) * fac2, behavior: 'smooth' });
+	} else if(left >= element._bbScroll.parent.scrollLeft + leftInset && left + element.offsetWidth <= element._bbScroll.parent.scrollLeft + element._bbScroll.parent.offsetWidth)
 		element._bbScroll.scrollingDisabled = false;
 }
 
