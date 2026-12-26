@@ -256,6 +256,7 @@
         "mute-all": "Mettre en sourdine tous les instruments"
     },
     "my-instrument": {
+        "none": "Aucun en particulier",
         "label": "Mon instrument",
         "choose": "Mon instrument…",
         "all": "Tous",

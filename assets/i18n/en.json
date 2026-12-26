@@ -221,6 +221,7 @@
 		"unmute-all": "Unmute all instruments"
 	},
 	"my-instrument": {
+		"none": "None in particular",
 		"label": "My instrument",
 		"choose": "My instrument…",
 		"all": "All",
