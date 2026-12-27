@@ -1,25 +1,17 @@
-Sur certains appareils (par exemple smartphone ou tablette), il est possible
-d'installer le Lecteur RoR en tant qu'appli. Les étapes à suivre dépendent de
-votre navigateur.
+### iPhone et iPad
 
-### Chrome
+1. Touche le bouton Partager (un carré avec une flèche vers le haut). Dans Safari, il peut se trouver derrière •••, à
+   côté de l'adresse
+2. Touche "Sur l'écran d'accueil", puis "Ajouter"
 
-1. Appuyez sur l'icône de menu de Chrome (3 points) en haut à droite
-2. Appuyer sur "Installer app" (ou "Ajouter à l’Écran d'Accueil")
+### Android : Chrome, Samsung Internet, Edge, Firefox
 
-### Firefox
+1. Ouvre le menu du navigateur (⋮ ou ☰)
+2. Touche "Installer l'application" ou "Ajouter à l'écran d'accueil"
 
-1. Appuyer sur l'icône de menu de Firefox (3 points) en haut à droite ou bas à
-   droite
-2. Appuyer sur "Ajouter à l’Écran d'Accueil"
+### Ordinateur
 
-### Safari
-
-1. Appuyer sur l'icône Partager de Safari (rectangle avec un flèche vers le
-   haut) au centre bas
-2. Appuyer sur "Ajouter à l’Écran d'Accueil"
-
-### Opera
-
-1. Appuyer sur l'icône "plus" en haut à gauche
-2. Appuyer sur "Ajouter à" → “Écran d'Accueil"
+- **Chrome et Edge** : clique sur l'icône d'installation, à droite de l'adresse
+- **Safari sur Mac** (macOS 14 ou plus récent) : menu Fichier, puis "Ajouter au Dock"
+- **Firefox sur Windows** : clique sur le bouton des applis web, dans la barre d'adresse
+- **Firefox sur Mac et Linux** : l'installation n'est pas possible, passe par un autre navigateur

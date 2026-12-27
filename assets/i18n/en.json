@@ -386,6 +386,31 @@
 		"light": "Switch to light mode",
 		"dark": "Switch to dark mode"
 	},
+	"install": {
+		"title": "Install the app",
+		"install": "Install",
+		"invite": "Install the player: it also works offline.",
+		"dismiss": "Don’t suggest again",
+		"why": "{{appName}} then opens like an app, from your home screen, and even works offline at rehearsals.",
+		"others": "See other browsers",
+		"unsupported": "Your browser can’t install apps. Open this page in Chrome, Edge or Safari, or bookmark it.",
+		"confirm": "Confirm with “Install” or “Add”.",
+		"in-app": "You are in another app’s browser, which can’t install anything.",
+		"in-app-menu": "Open this page’s menu (••• or ⋮, often at the top right).",
+		"in-app-ios": "Choose to open the page in Safari, or in your browser.",
+		"in-app-android": "Choose to open the page in Chrome, or in your browser.",
+		"in-app-again": "There, tap “Install” again.",
+		"ios-safari-share": "Tap the Share button (a square with an up arrow). If you can’t see it, first tap ••• next to the address.",
+		"ios-other-share": "Tap the Share button (a square with an up arrow), near the address or in the browser’s menu.",
+		"ios-add": "Scroll down, then tap “Add to Home Screen”.",
+		"ios-confirm": "If you are offered to open it as a web app, leave that on, then tap “Add”.",
+		"android-menu": "Open the browser’s menu (⋮ or ☰, at the top or bottom right).",
+		"android-add": "Tap “Install app” or “Add to Home screen”.",
+		"mac-menu": "In the menu bar, choose File, then “Add to Dock”.",
+		"windows-firefox": "Click the web apps button in the address bar.",
+		"windows-firefox-pin": "Accept pinning it to the taskbar, if Firefox offers to.",
+		"desktop-icon": "Click the install icon to the right of the address, or look for “Install” in the browser’s menu."
+	},
 	"listen": {
 		"back": "Choose a tune"
 	},

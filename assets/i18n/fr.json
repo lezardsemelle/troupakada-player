@@ -390,6 +390,31 @@
         "light": "Passer en mode clair",
         "dark": "Passer en mode sombre"
     },
+    "install": {
+        "title": "Installer l’appli",
+        "install": "Installer",
+        "invite": "Installe le player : il marche aussi sans réseau.",
+        "dismiss": "Ne plus proposer",
+        "why": "{{appName}} s’ouvre alors comme une appli, depuis ton écran d’accueil, et marche même sans réseau en répétition.",
+        "others": "Voir les autres navigateurs",
+        "unsupported": "Ton navigateur ne sait pas installer d’appli. Ouvre cette page dans Chrome, Edge ou Safari, ou ajoute-la à tes favoris.",
+        "confirm": "Confirme avec « Installer » ou « Ajouter ».",
+        "in-app": "Tu es dans le navigateur d’une autre appli, qui ne peut rien installer.",
+        "in-app-menu": "Ouvre le menu de cette page (••• ou ⋮, souvent en haut à droite).",
+        "in-app-ios": "Choisis d’ouvrir la page dans Safari, ou dans ton navigateur.",
+        "in-app-android": "Choisis d’ouvrir la page dans Chrome, ou dans ton navigateur.",
+        "in-app-again": "Là, touche de nouveau « Installer ».",
+        "ios-safari-share": "Touche le bouton Partager (un carré avec une flèche vers le haut). S’il n’est pas visible, touche d’abord ••• à côté de l’adresse.",
+        "ios-other-share": "Touche le bouton Partager (un carré avec une flèche vers le haut), près de l’adresse ou dans le menu du navigateur.",
+        "ios-add": "Fais défiler, puis touche « Sur l’écran d’accueil » (ou « Ajouter à l’écran d’accueil »).",
+        "ios-confirm": "Si on te propose de l’ouvrir comme une app web, laisse activé, puis touche « Ajouter ».",
+        "android-menu": "Ouvre le menu du navigateur (⋮ ou ☰, en haut ou en bas à droite).",
+        "android-add": "Touche « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+        "mac-menu": "Dans la barre de menus, choisis Fichier, puis « Ajouter au Dock ».",
+        "windows-firefox": "Clique sur le bouton des applis web, dans la barre d’adresse.",
+        "windows-firefox-pin": "Accepte de l’épingler à la barre des tâches, si Firefox te le propose.",
+        "desktop-icon": "Clique sur l’icône d’installation à droite de l’adresse, ou cherche « Installer » dans le menu du navigateur."
+    },
     "listen": {
         "back": "Choisir un morceau"
     },

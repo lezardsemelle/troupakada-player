@@ -14,6 +14,7 @@
 	import { injectStateRequired } from "../../services/state";
 	import { isDraftTune } from "../../troupakadaTunes";
 	import { isRepertoireCategory } from "../../repertoireCategories";
+	import InstallInvite from "../help/install-invite.vue";
 	import { filterPatternList } from "../pattern-list-filter.vue";
 	import { MAX_BREAK_RESULTS, searchBreaks } from "../../services/breakSearch";
 
@@ -64,6 +65,8 @@
 
 <template>
 	<div class="bb-listen-home">
+		<InstallInvite />
+
 		<h1>{{i18n.t("listen-home.title")}}</h1>
 
 		<input type="search" class="form-control form-control-lg" v-model="text" :placeholder="i18n.t('listen-home.search')" :aria-label="i18n.t('listen-home.search')" />

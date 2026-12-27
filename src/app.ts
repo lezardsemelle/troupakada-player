@@ -4,6 +4,7 @@ import "./bootstrap";
 import "./app.scss";
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import Overview from "./ui/overview.vue";
+import "./services/install";
 import { registerServiceWorker } from "./services/service-worker";
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faBars, faCaretDown, faCheck, faClock, faCode, faCog, faCopy, faDownload, faEraser, faExclamationCircle, faInfoCircle, faFileExport, faFileImport, faHandPointRight, faHeadphones, faMobileAlt, faMoon, faMusic, faPause, faPen, faPencilAlt, faPlay, faPlayCircle, faPlus, faQuestionCircle, faSave, faShare, faSlidersH, faStar, faStop, faSun, faTrash, faVolumeMute, faWindowClose } from '@fortawesome/free-solid-svg-icons'

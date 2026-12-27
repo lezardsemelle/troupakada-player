@@ -1,21 +1,16 @@
-On some devices (such as smartphones and tablets), it is possible to install RoR Player as an app. The required steps depend on your browser.
+### iPhone and iPad
 
-### Chrome
+1. Tap the Share button (a square with an up arrow). In Safari, it may be behind •••, next to the address
+2. Tap “Add to Home Screen”, then “Add”
 
-1. Press Chrome’s menu icon (3 dots) on the top right
-2. Press “Install app” (or “Add to Home Screen”)
+### Android: Chrome, Samsung Internet, Edge, Firefox
 
-### Firefox
+1. Open the browser’s menu (⋮ or ☰)
+2. Tap “Install app” or “Add to Home screen”
 
-1. Press Firefox’s menu icon (3 dots) on the top right or bottom right
-2. Press “Add to Home screen”
+### Computer
 
-### Safari
-
-1. Press Safari’s share icon (rectangle with an up arrow) at the bottom in the middle
-2. Press “Add to Home Screen”
-
-### Opera
-
-1. Press Opera’s plus icon on the top left
-2. Press “Add to…” → “Home screen”
+- **Chrome and Edge**: click the install icon, to the right of the address
+- **Safari on Mac** (macOS 14 or later): File menu, then “Add to Dock”
+- **Firefox on Windows**: click the web apps button in the address bar
+- **Firefox on Mac and Linux**: installing is not possible, use another browser

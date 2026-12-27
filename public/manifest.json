@@ -1,6 +1,8 @@
 {
     "name": "Player Batucada Grenoble",
     "short_name": "Batucada",
+    "description": "Écouter, apprendre et partager les morceaux des batucadas de Grenoble, même sans réseau.",
+    "lang": "fr",
     "icons": [{
         "src": "./app-192.png",
         "sizes": "192x192",
@@ -9,6 +11,24 @@
         "src": "./app-512.png",
         "sizes": "512x512",
         "type": "image/png"
+    }, {
+        "src": "./app-maskable-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+    }],
+    "screenshots": [{
+        "src": "./capture-ecouter.png",
+        "sizes": "750x1334",
+        "type": "image/png",
+        "form_factor": "narrow",
+        "label": "Les morceaux de chaque batucada"
+    }, {
+        "src": "./capture-grille.png",
+        "sizes": "750x1334",
+        "type": "image/png",
+        "form_factor": "narrow",
+        "label": "La grille d'un morceau, instrument par instrument"
     }],
     "background_color": "#ffffff",
     "theme_color": "#ffffff",
