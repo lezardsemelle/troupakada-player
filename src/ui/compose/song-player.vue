@@ -440,6 +440,12 @@
 				background: var(--bs-body-bg);
 				box-shadow: 0 0 10px var(--bs-body-color);
 				z-index: 100;
+
+				/* Même invisible, la corbeille dépassait de l'écran et élargissait la page */
+				@media (max-width: 767.98px) {
+					margin-left: 0;
+					right: 0.5em;
+				}
 			}
 		}
 
@@ -568,6 +574,10 @@
 				.timeline {
 					height: 2em;
 					border-bottom: 1px solid var(--bb-strong-border-color);
+
+					.bb-mute-button {
+						min-height: 100%;
+					}
 				}
 
 				.beat {

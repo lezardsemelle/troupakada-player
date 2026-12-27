@@ -13,6 +13,10 @@
 	import { reactiveLocalStorage } from "../../services/localStorage";
 	import { themePreference } from "../../services/bootstrap";
 
+	const emit = defineEmits<{
+		about: [];
+	}>();
+
 	const i18n = useI18n();
 
 	const showAppModal = ref(false);
@@ -40,6 +44,7 @@
 				<fa icon="info-circle"/>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-end">
+				<li><a class="dropdown-item" href="javascript:" @click="emit('about')"><fa icon="info-circle" fixed-width/>{{" "}}{{i18n.t("help.about")}}</a></li>
 				<li><a class="dropdown-item" href="https://player-docs.rhythms-of-resistance.org/" target="_blank"><fa icon="question-circle" fixed-width/>{{" "}}{{i18n.t("help.user-manual")}}</a></li>
 				<li><a class="dropdown-item" href="https://github.com/beatboxjs/ror-player/issues" target="_blank"><fa icon="exclamation-circle" fixed-width/>{{" "}}{{i18n.t("help.report-problem")}}</a></li>
 				<li><a class="dropdown-item" href="?" :download="downloadFilename"><fa icon="download" fixed-width/>{{" "}}{{i18n.t("help.download", { appName: config.appName })}}</a></li>

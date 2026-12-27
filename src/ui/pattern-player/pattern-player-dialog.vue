@@ -6,7 +6,7 @@
 	import { patternEquals } from "../../state/pattern";
 	import PatternPlayer from "./pattern-player.vue";
 	import ShareDialog from "../compose/share-dialog.vue";
-	import { computed, ref, watch } from "vue";
+	import { computed, onBeforeUnmount, ref, watch } from "vue";
 	import { injectStateRequired } from "../../services/state";
 	import { useModal } from "./../utils/modal";
 	import { getLocalizedDisplayName, useI18n } from "../../services/i18n";
@@ -31,13 +31,21 @@
 	const i18n = useI18n();
 
 	const modalRef = ref<HTMLElement>();
+	const isHiding = ref(false);
 	const modalActions = useModal(modalRef, {
 		onHide: () => {
+			isHiding.value = true;
 			stopAllPlayers();
 		},
 		onHidden: () => {
 			emit("hidden");
 		}
+	});
+
+	// Fermée par le bouton retour : la fenêtre disparaît sans passer par onHide
+	onBeforeUnmount(() => {
+		if (!isHiding.value)
+			stopAllPlayers();
 	});
 
 	// Peut devenir undefined si le pattern disparaît du state pendant que la modale reste ouverte
@@ -78,7 +86,7 @@
 					</div>
 					<div class="modal-body" v-if="pattern">
 						<PatternPlayer :tuneName="tuneName" :patternName="patternName" :readonly="readonly" :player="playerRef" :settings="settings" @update:settings="emit('update:settings', $event)">
-							<button type="button" class="btn btn-info" v-if="hasChanged" @click="share()"><fa icon="share"/>{{" "}}{{i18n.t("pattern-player-dialog.share")}}</button>
+							<button type="button" class="btn btn-info" v-if="hasChanged && !readonly" @click="share()"><fa icon="share"/>{{" "}}{{i18n.t("pattern-player-dialog.share")}}</button>
 						</PatternPlayer>
 						<ShareDialog v-if="showShareDialog" @hidden="showShareDialog = false" :link-pattern="[tuneName, patternName]" />
 					</div>

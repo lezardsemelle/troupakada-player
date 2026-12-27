@@ -5,17 +5,20 @@
 	import Collapse from "../utils/collapse.vue";
 	import { getLocalizedDisplayName, useI18n } from "../../services/i18n";
 	import { isDraftTune } from "../../troupakadaTunes";
+	import { isWholeRepertoire, rememberListenCategory } from "../../services/listenCategory";
 	import { isFavorite, toggleFavorite } from "../../services/favorites";
-	import { highlightedBreaks, getHighlightedBreakKey, HIGHLIGHTED_BREAKS_TUNE_NAME } from "../../highlightedBreaks";
+	import { BREAK_COLLECTIONS, getHighlightedBreakKey, getHighlightedBreakName, getHighlightedBreaks, getTuneDisplayName, HIGHLIGHTED_BREAKS_TUNE_NAME, isBreakCollection } from "../../highlightedBreaks";
 
 	const props = defineProps<{
 		tuneName: string | null | undefined;
 		editPattern?: string;
+		filter: Filter;
 	}>();
 
 	const emit = defineEmits<{
 		"update:tuneName": [tuneName: string | null | undefined];
 		"update:editPattern": [patternName: string | undefined];
+		"update:filter": [filter: Filter];
 	}>();
 
 	const tuneName = computed({
@@ -34,20 +37,35 @@
 
 	const state = injectStateRequired();
 
-	const filter = ref<Filter | undefined>(undefined);
+	const filter = computed({
+		get: () => props.filter,
+		set: (filter) => {
+			emit("update:filter", filter);
+		}
+	});
 
-	const tuneList = computed(() => filterPatternList(state.value, filter.value).filter((tuneName) => !isDraftTune(tuneName)));
+	/** Choix fait à la main dans le filtre, à la différence du passage automatique à « Tous » plus bas. */
+	const handleFilter = (newFilter: Filter) => {
+		if (newFilter.cat !== filter.value.cat)
+			rememberListenCategory(newFilter.cat);
+		filter.value = newFilter;
+	};
+
+	const tuneList = computed(() => {
+		const tuneNames = filterPatternList(state.value, filter.value).filter((tuneName) => !isDraftTune(tuneName));
+		// Les recueils de breaks servent à tous les groupes : ils sont en tête de chaque répertoire
+		return !filter.value.text.trim() && isWholeRepertoire(filter.value.cat)
+			? [ ...BREAK_COLLECTIONS, ...tuneNames.filter((tuneName) => !isBreakCollection(tuneName)) ]
+			: tuneNames;
+	});
 
 	const tuneListRef = ref<HTMLElement | null>(null);
 
-	const highlightedBreaksItems = computed(() => highlightedBreaks.map((entry) => {
-		const tune = state.value.tunes[entry.tuneName];
-		const pattern = tune.patterns[entry.patternName];
-		return {
-			key: getHighlightedBreakKey(entry),
-			displayName: entry.name || `${getLocalizedDisplayName(tune.displayName || entry.tuneName)} (${getLocalizedDisplayName(pattern.displayName || entry.patternName)})`
-		};
-	}));
+	const highlightedBreaksItems = computed(() => getHighlightedBreaks(filter.value.cat).map((entry) => ({
+		key: getHighlightedBreakKey(entry),
+		name: getHighlightedBreakName(entry),
+		origin: getTuneDisplayName(entry.tuneName)
+	})));
 
 	const highlightedBreaksOpen = ref(false);
 
@@ -69,7 +87,7 @@
 			// "Breaks à la une" n'est pas un vrai morceau : il ne peut jamais apparaître dans la
 			// liste filtrée, donc ne pas changer le filtre en place quand on y navigue (sinon le
 			// filtre "Troup'akada" ou autre se réinitialiserait sur "Tous" à chaque clic dessus).
-			if(tuneName.value !== HIGHLIGHTED_BREAKS_TUNE_NAME && !filterPatternList(state.value, filter.value).includes(tuneName.value))
+			if(tuneName.value !== HIGHLIGHTED_BREAKS_TUNE_NAME && !isDraftTune(tuneName.value) && !tuneList.value.includes(tuneName.value))
 				filter.value = { text: "", cat: "all" };
 
 			if (tuneName.value === HIGHLIGHTED_BREAKS_TUNE_NAME)
@@ -90,22 +108,25 @@
 
 <template>
 	<div class="bb-tune-list">
-		<PatternListFilter v-model="filter" :show-custom="false" />
+		<button type="button" class="btn btn-link bb-tune-list-home" @click="tuneName = undefined">‹ {{i18n.t("tune-list.home")}}</button>
+
+		<PatternListFilter :model-value="filter" @update:model-value="handleFilter($event)" :show-custom="false" />
 
 		<hr />
 
 		<ul class="nav nav-pills flex-column flex-nowrap" ref="tuneListRef">
-			<li v-if="highlightedBreaks.length > 0" class="nav-item bb-highlighted-breaks-group">
+			<li v-if="highlightedBreaksItems.length > 0" class="nav-item bb-highlighted-breaks-group">
 				<a class="nav-link d-flex align-items-center" :class="{ active: tuneName === HIGHLIGHTED_BREAKS_TUNE_NAME && !editPattern }" href="javascript:" @click="toggleHighlightedBreaksGroup()" draggable="false">
 					<fa icon="star" />
 					<span class="flex-grow-1">{{i18n.t("highlighted-breaks.title")}}</span>
 					<fa icon="caret-down" />
 				</a>
-				<Collapse :show="highlightedBreaksOpen" :height="highlightedBreaksItems.length * 40">
+				<Collapse :show="highlightedBreaksOpen" :height="highlightedBreaksItems.length * 60">
 					<ul class="nav flex-column bb-highlighted-breaks-submenu">
 						<li v-for="item in highlightedBreaksItems" :key="item.key" class="nav-item">
 							<a class="nav-link" :class="{ active: tuneName === HIGHLIGHTED_BREAKS_TUNE_NAME && editPattern === item.key }" href="javascript:" @click="selectHighlightedBreak(item.key)" draggable="false">
-								{{item.displayName}}
+								{{item.name}}
+								<small class="d-block">{{item.origin}}</small>
 							</a>
 						</li>
 					</ul>
@@ -134,6 +155,12 @@
 	.bb-tune-list {
 		display: flex;
 		flex-direction: column;
+
+		.bb-tune-list-home {
+			align-self: flex-start;
+			padding: 0 0 0.75rem;
+			text-decoration: none;
+		}
 
 		hr {
 			/* https://stackoverflow.com/a/34372979/242365 */

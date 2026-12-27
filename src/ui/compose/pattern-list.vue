@@ -8,8 +8,8 @@
 	import config from "../../config";
 	import PatternPlaceholder, { PatternPlaceholderItem } from "../pattern-placeholder.vue";
 	import { useRefWithOverride } from "../../utils";
+	import ShareTuneDialog from "../share/share-tune-dialog.vue";
 	import RenamePatternDialog from "./rename-pattern-dialog.vue";
-	import PatternPlayerDialog from "../pattern-player/pattern-player-dialog.vue";
 	import Collapse from "../utils/collapse.vue";
 	import { computed, ref, watch } from "vue";
 	import { injectStateRequired } from "../../services/state";
@@ -48,7 +48,7 @@
 	// avec un filtre, créer un morceau sans catégorie basculait la liste sur "Personnalisés".
 	const filter = ref<Filter>({ text: "", cat: "all" });
 	const isOpened = ref<Opened>({});
-	const showPatternEditor = ref<{ tuneName: string; patternName: string }>();
+	const showShareTune = ref<string>();
 	const showRename = ref<{ tuneName: string; patternName: string }>();
 
 	const isCustomPattern = (tuneName: string, patternName: string) => {
@@ -93,7 +93,7 @@
 			patternName,
 			isCustom: isCustomPattern(tuneName, patternName)
 		})),
-		height: Object.keys(state.value.tunes[tuneName].patterns).length * 50 + 24 + (isDev ? 48 : 0)
+		height: Object.keys(state.value.tunes[tuneName].patterns).length * 50 + 24 + (isDev ? 48 : 0) + (isCustomTune(tuneName) ? 40 : 0)
 	})));
 
 	// Cases Troup'akada / Combatucada / Les Frappas (développement uniquement) : écrites dans
@@ -138,7 +138,7 @@
 
 		if(newPatternName) {
 			createPattern(state.value, tuneName, newPatternName);
-			showPatternEditor.value = { tuneName, patternName: newPatternName };
+			handleEditorDialog(tuneName, newPatternName, true);
 		}
 	};
 
@@ -197,7 +197,7 @@
 				filter.value = { text: "", cat: "custom" };
 
 			createPattern(state.value, newTuneName, "Tune", { loop: true });
-			showPatternEditor.value = { tuneName: newTuneName, patternName: "Tune" };
+			handleEditorDialog(newTuneName, "Tune", true);
 		}
 	};
 
@@ -294,6 +294,10 @@
 			editPattern.value = undefined;
 		}
 	};
+
+	defineExpose({
+		createTune: handleCreateTune
+	});
 </script>
 
 <template>
@@ -336,6 +340,9 @@
 							<a href="javascript:" @click="handleCopyTune(tune.tuneName)" v-tooltip="i18n.t('pattern-list.copy-tune')" draggable="false"><fa icon="copy"/></a>
 							<a v-if="tune.isCustom || (tune.isTroupakada && isDev)" href="javascript:" @click="handleRemoveTune(tune.tuneName)" v-tooltip="i18n.t('pattern-list.remove-tune')" draggable="false"><fa icon="trash"/></a>
 						</div>
+						<div v-if="tune.isCustom && tune.patterns.length > 0" class="tune-share">
+							<button type="button" class="btn btn-primary btn-sm" @click="showShareTune = tune.tuneName"><fa icon="share"/>{{" "}}{{i18n.t("pattern-list.share-tune")}}</button>
+						</div>
 						<div v-if="isDev" class="tune-categories">
 							<label v-for="category in REPERTOIRE_CATEGORIES" :key="category" class="form-check form-check-inline">
 								<input
@@ -357,11 +364,10 @@
 			<button type="button" class="btn btn-link" @click="handleCreateTune()"><fa icon="plus"/> {{i18n.t("pattern-list.create-tune")}}</button>
 		</div>
 
-		<PatternPlayerDialog
-			v-if="showPatternEditor"
-			:tune-name="showPatternEditor.tuneName"
-			:pattern-name="showPatternEditor.patternName"
-			@hidden="showPatternEditor = undefined"
+		<ShareTuneDialog
+			v-if="showShareTune"
+			:tune-name="showShareTune"
+			@hidden="showShareTune = undefined"
 		/>
 		<RenamePatternDialog
 			v-if="showRename"
@@ -411,6 +417,11 @@
 			> * + * {
 				margin-left: 0.25rem;
 			}
+		}
+
+		.tune-share {
+			text-align: center;
+			padding: 4px;
 		}
 
 		.tune-categories {

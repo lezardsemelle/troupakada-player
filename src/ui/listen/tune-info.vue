@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 	import defaultTunes from "../../defaultTunes";
-	import config from "../../config";
+	import config, { Category } from "../../config";
+	import { isBreakCollection } from "../../highlightedBreaks";
+	import { getHiddenBreaks } from "../../breakGroups";
 	import { dataUriToBlobUrl, useRefWithOverride } from "../../utils";
 	import { computed, ref, watch } from "vue";
 	import { injectStateRequired } from "../../services/state";
@@ -10,6 +12,7 @@
 	import MaestrationSigns from "./maestration-signs.vue";
 	import vTooltip from "../utils/tooltip";
 	import { prepareDescriptionHtml } from "../../services/descriptions";
+	import { isFavorite, toggleFavorite } from "../../services/favorites";
 	import { useListenSettings } from "./use-listen-settings";
 	import MyInstrumentPicker from "../playback-settings/my-instrument-picker.vue";
 	import { download, ExportType } from "../utils/export";
@@ -21,6 +24,8 @@
 	const props = defineProps<{
 		tuneName: string;
 		editPattern?: string;
+		/** Répertoire choisi : les breaks que ce groupe ne joue pas sont repliés */
+		category?: Category;
 	}>();
 
 	const emit = defineEmits<{
@@ -32,6 +37,19 @@
 	const editPattern = useRefWithOverride(undefined, () => props.editPattern, (patternName) => emit("update:editPattern", patternName));
 
 	const tune = computed(() => props.tuneName && state.value.tunes[props.tuneName]);
+	const hiddenBreaks = computed(() => getHiddenBreaks(props.tuneName, props.category));
+	const showHiddenBreaks = ref(false);
+
+	// Un lien direct vers un break replié doit quand même l'ouvrir
+	watch([() => props.tuneName, () => props.category, editPattern], ([tuneName, category], [oldTuneName, oldCategory]) => {
+		if (editPattern.value && hiddenBreaks.value.includes(editPattern.value))
+			showHiddenBreaks.value = true;
+		else if (tuneName !== oldTuneName || category !== oldCategory)
+			showHiddenBreaks.value = false;
+	}, { immediate: true });
+
+	const patternNames = computed(() => tune.value ? Object.keys(tune.value.patterns).filter((patternName) => showHiddenBreaks.value || !hiddenBreaks.value.includes(patternName)) : []);
+
 	const tuneDescriptionHtml = computed(() => {
 		if(!defaultTunes[props.tuneName]?.descriptionFilename)
 			return null;
@@ -57,6 +75,12 @@
 		sheetUrl.value = blobUrl;
 	}, { immediate: true });
 
+	// Les sons passent avant tout le reste : un raccourci en haut mène à la fiche et à l'histoire du morceau
+	const aboutRef = ref<HTMLElement>();
+	const hasAbout = computed(() => !!tuneDescriptionHtml.value || !!sheetUrl.value);
+
+	const aboutLabel = computed(() => isBreakCollection(props.tuneName) ? i18n.t("tune-info.about-breaks") : i18n.t("tune-info.about"));
+
 	const defaultSpeed = computed(() => (tune.value && tune.value.speed) || config.defaultSpeed);
 
 	const playbackSettings = useListenSettings(() => props.tuneName, () => defaultSpeed.value);
@@ -80,35 +104,33 @@
 
 <template>
 	<div class="bb-tune-info" v-if="tune">
-		<h1>{{getLocalizedDisplayName(tune.displayName || tuneName)}}</h1>
-
-		<div v-html="tuneDescriptionHtml"></div>
-
-		<h2>{{i18n.t("tune-info.notation")}}</h2>
-		<p>
-			<em>
-				<T k="tune-info.notation-info">
-					<template #pen>
-						<fa icon="pen"></fa>
-					</template>
-				</T>
-			</em>
-		</p>
-		<p v-if="sheetUrl"><a :href="sheetUrl" target="_blank">{{i18n.t("tune-info.tune-sheet-pdf")}}</a></p>
-
-		<div v-if="tune.video">
-			<h2>{{i18n.t("tune-info.video")}}</h2>
-			<div class="bb-tune-info-video">
-				<iframe sandbox="allow-same-origin allow-scripts" :src="tune.video" frameborder="0" allowfullscreen></iframe>
-			</div>
+		<div class="bb-tune-info-title">
+			<h1>{{getLocalizedDisplayName(tune.displayName || tuneName)}}</h1>
+			<button
+				type="button"
+				class="btn btn-link bb-tune-info-favorite"
+				:class="{ active: isFavorite(tuneName) }"
+				:aria-pressed="isFavorite(tuneName)"
+				:aria-label="i18n.t('tune-list.add-favorite')"
+				:title="isFavorite(tuneName) ? i18n.t('tune-list.remove-favorite') : i18n.t('tune-list.add-favorite')"
+				@click="toggleFavorite(tuneName)"
+			><fa icon="star" /></button>
 		</div>
 
-		<MaestrationSigns :tune-name="tuneName" />
+		<button v-if="hasAbout" type="button" class="btn btn-link px-0 bb-tune-info-more" @click="aboutRef?.scrollIntoView({ behavior: 'smooth' })">{{aboutLabel}}{{" "}}<fa icon="caret-down" /></button>
 
 		<h2 v-if="defaultTunes[tuneName]?.descriptionFilename || tune.sheet" class="d-flex align-items-center">
 			<span class="flex-grow-1">{{i18n.t("tune-info.sounds")}}</span>
 			<PlaybackSettingsPicker v-model="playbackSettings" :default-speed="tune.speed" />
 		</h2>
+
+		<p class="text-body-secondary">
+			<T k="tune-info.notation-info">
+				<template #pen>
+					<fa icon="pen"></fa>
+				</template>
+			</T>
+		</p>
 
 		<MyInstrumentPicker v-model:playbackSettings="playbackSettings" class="mb-3" />
 
@@ -119,7 +141,7 @@
 			:settings="playbackSettings"
 		/>
 		<PatternPlaceholder
-			v-for="(pattern, patternName) in tune.patterns"
+			v-for="patternName in patternNames"
 			:tune-name="tuneName"
 			:pattern-name="patternName"
 			:readonly="true"
@@ -131,12 +153,58 @@
 		>
 			<PatternPlaceholderItem><a href="javascript:" v-tooltip="i18n.t('tune-info.download-mp3')" @click="handleDownload(patternName, getPlayer())" draggable="false"><fa icon="download"/></a></PatternPlaceholderItem>
 		</PatternPlaceholder>
+		<button v-if="hiddenBreaks.length > 0" type="button" class="btn btn-link px-0" :aria-expanded="showHiddenBreaks" @click="showHiddenBreaks = !showHiddenBreaks">
+			{{showHiddenBreaks ? i18n.t("tune-info.hide-other-breaks") : i18n.t("tune-info.show-other-breaks", { count: hiddenBreaks.length })}}
+		</button>
+
+		<div ref="aboutRef" class="bb-tune-info-about">
+			<h2 v-if="hasAbout">{{aboutLabel}}</h2>
+			<p v-if="sheetUrl"><a :href="sheetUrl" target="_blank">{{i18n.t("tune-info.tune-sheet-pdf")}}</a></p>
+			<div v-html="tuneDescriptionHtml"></div>
+		</div>
+
+		<MaestrationSigns :tune-name="tuneName" />
+
+		<div v-if="tune.video">
+			<h2>{{i18n.t("tune-info.video")}}</h2>
+			<div class="bb-tune-info-video">
+				<iframe sandbox="allow-same-origin allow-scripts" :src="tune.video" frameborder="0" allowfullscreen></iframe>
+			</div>
+		</div>
 	</div>
 </template>
 
 <style lang="scss">
 	.bb-tune-info {
-		text-align: justify;
+		.bb-tune-info-about {
+			margin-top: 2rem;
+			text-align: justify;
+		}
+
+		.bb-tune-info-title {
+			display: flex;
+			align-items: flex-start;
+			gap: 0.5rem;
+
+			h1 {
+				flex-grow: 1;
+				min-width: 0;
+				margin: 0;
+				overflow-wrap: anywhere;
+			}
+		}
+
+		.bb-tune-info-favorite {
+			min-width: 44px;
+			min-height: 44px;
+			font-size: 1.5rem;
+			line-height: 1;
+			color: var(--bb-disabled-link-color);
+
+			&.active {
+				color: #f5c518;
+			}
+		}
 
 		.bb-pattern-placeholder {
 			margin-bottom: .5em;

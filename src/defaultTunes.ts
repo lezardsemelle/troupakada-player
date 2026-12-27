@@ -3371,6 +3371,12 @@ for(const [tuneName, selected] of Object.entries(repertoireCategoryOverrides)) {
 		rawTunes[tuneName].categories = withRepertoireCategories(rawTunes[tuneName].categories, selected);
 }
 
+// Catégorie "ror" : tout le répertoire Rhythms of Resistance, y compris ce que les groupes jouent aussi
+for(const [tuneName, tune] of Object.entries(rawTunes)) {
+	if(!troupakadaTunes[tuneName])
+		tune.categories = [ ...tune.categories ?? [], "ror" ];
+}
+
 const defaultTunes: { [tuneName: string]: Tune } = { };
 
 for(const i in rawTunes) {

@@ -8,6 +8,7 @@
 	 */
 	export class CustomPopover extends Popover {
 		declare _popper: any;
+		declare _activeTrigger: Record<string, boolean> | null;
 		contentEl: Element;
 
 		constructor(element: string | Element, options: Partial<Popover.Options> & { content: Element }) {
@@ -21,6 +22,11 @@
 		_createTipElement(): Element {
 			// Return content element rather than creating a new one
 			return this.contentEl;
+		}
+
+		_isWithActiveTrigger(): boolean {
+			// Appelé à la fin de l'animation, parfois après dispose() : ne plus rien faire dans ce cas
+			return !this._activeTrigger || Object.values(this._activeTrigger).includes(true);
 		}
 
 		_disposePopper(): void {

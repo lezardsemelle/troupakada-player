@@ -2,6 +2,7 @@
 	import { computed, ref } from "vue";
 	import { extendState, extendStateFromCompressed, getPatternFromState, normalizeState, songExists, State } from "../../state/state";
 	import { stringToObject } from "../../utils";
+	import { addSharedTune, decodeSharedTune } from "../../services/shareTune";
 	import { patternEquals } from "../../state/pattern";
 	import { songContainsPattern } from "../../state/song";
 	import { injectStateRequired } from "../../services/state";
@@ -39,7 +40,11 @@
 
 		try {
 			let m;
-			if(trimmed.charAt(0) == "{" || (m = trimmed.match(/#(\/compose)?\/([-_a-zA-Z0-9]+)/))) {
+			if((m = trimmed.match(/#\/partage\/([-_a-zA-Z0-9]+)/))) {
+				const state = normalizeState({ tunes: { } });
+				addSharedTune(state, decodeSharedTune(m[1]));
+				result.state = state;
+			} else if(trimmed.charAt(0) == "{" || (m = trimmed.match(/#(\/compose)?\/([-_a-zA-Z0-9]+)/))) {
 				const state = normalizeState({ tunes: { } });
 				result.warnings = extendStateFromCompressed(state, m ? stringToObject(m[2]) : JSON.parse(trimmed), null, null, false, false, true);
 				result.state = state;

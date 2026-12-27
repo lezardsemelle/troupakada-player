@@ -153,6 +153,12 @@ export type ComponentProps<Component extends new (...args: any) => ComponentPubl
 
 export function useRefWithOverride<Value>(fallbackValue: Value, getProp: () => Value | undefined, onUpdate: (newValue: Value) => void): Ref<Value> {
 	const internalValue = ref(getProp() ?? fallbackValue);
+
+	// Quand le parent retire sa valeur (ex. le bouton retour enlève le break de l'adresse), ne pas ressortir l'ancienne
+	watch(getProp, (newValue) => {
+		internalValue.value = (newValue ?? fallbackValue) as any;
+	}, { flush: "sync" });
+
 	return computed({
 		get: (): Value => {
 			const propValue = getProp();

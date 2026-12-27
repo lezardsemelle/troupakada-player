@@ -8,10 +8,9 @@ temps par temps.
 
 ## Écouter les morceaux
 
-Dans l'onglet **Écouter**, chaque batucada a sa catégorie : **Troup'akada**, **Combatucada** et
-**Les Frappas**. Le filtre est réglé par défaut sur **Troup'akada** ; il suffit de choisir la catégorie de
-son groupe pour n'afficher que ses morceaux. Envie d'explorer le répertoire international du
-mouvement Rhythms of Resistance ? Il suffit de changer le filtre pour **Tous**.
+L'onglet **Écouter** s'ouvre sur les répertoires : **Troup'akada**, **Combatucada**, **Les Frappas** et
+**RoR**, le répertoire international du mouvement Rhythms of Resistance. Choisis ton groupe pour voir ses
+morceaux, ou cherche un morceau par son nom. Ton groupe est retenu pour la prochaine fois.
 
 Un même morceau peut se trouver dans plusieurs catégories quand il est joué par plusieurs groupes.
 
@@ -24,6 +23,12 @@ En haut de la liste des morceaux dans **Écouter**, l'entrée **★ Breaks à la
 breaks à connaître ou à travailler en particulier — qu'ils viennent des répertoires des batucadas grenobloises
 (Troup'akada, Combatucada, Les Frappas) ou du répertoire international Rhythms of Resistance. Chacun peut être écouté et téléchargé comme n'importe quel break, avec
 son propre petit mot d'explication quand il y en a un.
+
+## Breaks pour tous les morceaux
+
+Trois recueils de breaks à placer dans n'importe quel morceau, quel que soit le groupe : **Breaks Généraux**
+(Karla, Clave, silences...), **Breaks Spéciaux** (Star Wars, Super Mario, Wulf...) et **Breaks Criés** (Tout le
+monde, Democracy...). Ils ont leur propre rubrique dans **Écouter**, à part des breaks à la une.
 
 ## Fiches PDF
 
@@ -41,7 +46,7 @@ Samba Troupakada...), on rassemble les gestes Rhythms of Resistance et les geste
 
 ## Favoris
 
-Une étoile ☆ sur chaque morceau permet de le marquer en favori, pour le retrouver plus vite via le filtre
+L'étoile en haut de la page de chaque morceau permet de le marquer en favori, pour le retrouver plus vite via le filtre
 **Favoris**.
 
 ## À venir

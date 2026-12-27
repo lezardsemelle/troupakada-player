@@ -1,5 +1,6 @@
 import { computed, ref, Ref, watch } from "vue";
 import { match, compile } from "path-to-regexp";
+import { HIGHLIGHTED_BREAKS_TUNE_NAME } from "../highlightedBreaks";
 
 export type Route = {
 	tab: "listen";
@@ -14,12 +15,18 @@ export type Route = {
 	tab: "home";
 } | {
 	tab: "gestes";
+} | {
+	/** Un morceau reçu par un lien de partage */
+	tab: "shared";
+	sharedTune: string;
 };
 
 const ROUTES = {
 	"root": "/",
+	"shared": "/partage/:sharedTune",
 	"home": "/home/",
 	"gestes": "/gestes/",
+	"listen": "/listen/",
 	"listen-tune": "/listen/:tuneName/",
 	"listen-pattern": "/listen/:tuneName/:patternName",
 	"compose": "/compose/",
@@ -55,6 +62,7 @@ function pathToRoute(path: string): Route {
 	}
 
 	switch (match.name) {
+		case "listen":
 		case "listen-tune":
 		case "listen-pattern":
 			return {
@@ -82,13 +90,16 @@ function pathToRoute(path: string): Route {
 			};
 
 		case "root":
-			return { tab: "home" };
+			return { tab: "listen" };
 
 		case "home":
 			return { tab: "home" };
 
 		case "gestes":
 			return { tab: "gestes" };
+
+		case "shared":
+			return { tab: "shared", sharedTune: match.params!.sharedTune! };
 	};
 }
 
@@ -97,7 +108,7 @@ function routeToPath(route: Route): string {
 	switch (route?.tab) {
 		case "listen":
 			if (!route.tuneName) {
-				match = { name: "root" };
+				match = { name: "listen" };
 			} else if (!route.patternName) {
 				match = { name: "listen-tune", params: { tuneName: route.tuneName } };
 			} else {
@@ -121,6 +132,10 @@ function routeToPath(route: Route): string {
 
 		case "gestes":
 			match = { name: "gestes" };
+			break;
+
+		case "shared":
+			match = { name: "shared", params: { sharedTune: route.sharedTune } };
 			break;
 	}
 
@@ -150,19 +165,95 @@ export function useRouter(path: Ref<string>): Ref<Route> {
 	return route;
 }
 
-const locationHashTrigger = ref(0);
-export const reactiveLocationHash = computed({
-	get: () => {
-		locationHashTrigger.value;
-		return location.hash.replace(/^#/, '');
-	},
-	set: (hash) => {
-		location.hash = `#${hash}`;
+const HIGHLIGHTED_BREAKS_PREFIX = `/listen/${encodeURIComponent(HIGHLIGHTED_BREAKS_TUNE_NAME)}/`;
+
+/**
+ * Décide comment passer d'une adresse à l'autre pour que le bouton retour fasse ce qu'on attend :
+ * - "back" : on revient d'où l'on vient (fermer une grille, retourner à la liste), sans empiler une page de plus ;
+ * - "replace" : la page précédente ne doit pas rester dans l'historique (adresse vide au démarrage, passage d'un
+ *   break à la une à l'autre, fermeture d'une grille ouverte par un lien direct) ;
+ * - "push" : une nouvelle page.
+ */
+export function getNavigation(currentHash: string, newHash: string, previousHash: string | undefined): "back" | "replace" | "push" {
+	if (previousHash === newHash)
+		return "back";
+
+	const isStart = currentHash === "";
+	const isHighlightedBreak = currentHash.startsWith(HIGHLIGHTED_BREAKS_PREFIX) && newHash.startsWith(HIGHLIGHTED_BREAKS_PREFIX);
+	const isClosingPattern = /^\/(listen|compose)\/[^/]+\/$/.test(newHash) && currentHash.startsWith(newHash);
+	return isStart || isHighlightedBreak || isClosingPattern ? "replace" : "push";
+}
+
+const getLocationHash = () => location.hash.replace(/^#/, '');
+const locationHash = ref(getLocationHash());
+
+/** Un retour demandé au navigateur n'est effectif qu'un peu plus tard : une adresse choisie entre-temps attend son tour. */
+let isGoingBack = false;
+let queuedHash: string | undefined;
+
+function navigate(hash: string): void {
+	// Même écriture que celle du navigateur, pour pouvoir comparer
+	const newHash = new URL(`#${hash}`, location.href).hash.replace(/^#/, '');
+	locationHash.value = newHash;
+
+	if (isGoingBack) {
+		queuedHash = newHash;
+		return;
 	}
+
+	const currentHash = getLocationHash();
+	if (newHash === currentHash)
+		return;
+
+	const navigation = getNavigation(currentHash, newHash, history.state?.previousHash);
+	try {
+		if (navigation === "back") {
+			isGoingBack = true;
+			history.back();
+		} else if (navigation === "replace")
+			history.replaceState(history.state, "", `#${newHash}`);
+		else
+			history.pushState({ previousHash: currentHash }, "", `#${newHash}`);
+	} catch {
+		// Player téléchargé et ouvert comme un fichier : certains navigateurs y refusent pushState
+		location.hash = `#${newHash}`;
+	}
+}
+
+export const reactiveLocationHash = computed({
+	get: () => locationHash.value,
+	set: navigate
 });
 window.addEventListener('hashchange', () => {
-	locationHashTrigger.value++;
+	isGoingBack = false;
+	const hash = queuedHash;
+	queuedHash = undefined;
+	if (hash != null)
+		navigate(hash);
+	else
+		locationHash.value = getLocationHash();
 });
+
+/**
+ * Pour une fenêtre qui n'a pas sa propre adresse : le bouton retour la ferme au lieu de quitter la page.
+ * @param onBack Appelé quand on ferme avec le bouton retour
+ * @returns À appeler quand la fenêtre se ferme autrement. leavePage : la page change aussi, ne pas toucher à l'historique.
+ */
+export function closeOnBack(onBack: () => void): (options?: { leavePage?: boolean }) => void {
+	const handlePopState = () => {
+		window.removeEventListener("popstate", handlePopState);
+		onBack();
+	};
+
+	history.pushState(history.state, "", location.href);
+	window.addEventListener("popstate", handlePopState);
+
+	return ({ leavePage = false } = {}) => {
+		window.removeEventListener("popstate", handlePopState);
+		if (!leavePage)
+			history.back();
+	};
+}
 
 
 /* async function navigate(name: string, params: Route['params'] = {}): Promise<void> {

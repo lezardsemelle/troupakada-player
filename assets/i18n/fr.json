@@ -105,7 +105,8 @@
         "create-tune-empty-name-error": "Veuillez nommer le nouveau morceau.",
         "rename-tune-duplicate-name-error": "Ce nom est déjà pris. Veuillez en trouver un autre.",
         "remove-pattern-message": "Voulez-vous vraiment supprimer {{patternName}} ({{tuneName}}) ?",
-        "remove-tune-message": "Voulez-vous vraiment supprimer le morceau {{tuneName}} ?"
+        "remove-tune-message": "Voulez-vous vraiment supprimer le morceau {{tuneName}} ?",
+        "share-tune": "Partager ce morceau"
     },
     "history-picker": {
         "history-alt": "Historique",
@@ -158,7 +159,8 @@
         "category-tricky": "Complexe",
         "time-with-triplets": "{{time}} avec triolets",
         "category-proposed": "Morceaux proposés",
-        "category-custom": "Morceaux personnalisés"
+        "category-custom": "Morceaux personnalisés",
+        "category-ror": "RoR (Rhythms of Resistance)"
     },
     "share-dialog": {
         "customize-tooltip-default": "Sera ouvert par défaut",
@@ -191,6 +193,10 @@
         "untitled-song": "Morceau intitulé {{no}}"
     },
     "compose": {
+        "start-title": "Par où commencer ?",
+        "start-tune": "Pour inventer un morceau, crée-le : une grille s’ouvre, touche une case pour choisir la frappe.",
+        "start-song": "Pour enchaîner des morceaux et des breaks, ouvre un morceau de la liste et touche + sur ce que tu veux ajouter.",
+        "start-list": "Voir la liste",
         "add-to-song-tooltip": "Ajouter au morceau"
     },
     "song-picker": {
@@ -213,30 +219,44 @@
         "pick-intruments-tooltip": "Choisir les instruments"
     },
     "help": {
+        "about": "Présentation du player",
         "report-problem": "Signaler un problème",
         "download": "Télécharger {{appName}}",
         "app": "{{appName}} appli",
         "source-code": "Code source sur GitHub",
         "language": "Langage",
-        "user-manual": "Manuel de l'utilisateur"
+        "user-manual": "Manuel de l'utilisateur",
+        "colour-mode": "Affichage",
+        "colour-mode-auto": "Auto",
+        "colour-mode-light": "Clair",
+        "colour-mode-dark": "Sombre"
     },
     "example-song-player": {
         "listen": "Ecouter",
         "download-mp3": "Télécharger en MP3"
     },
     "tune-info": {
+        "about": "À propos du morceau",
+        "about-breaks": "À propos de ces breaks",
         "tune-sheet-pdf": "Livret des morceaux (PDF)",
         "video": "Vidéo",
         "sounds": "Sons",
         "download-mp3": "Télécharger en MP3",
         "notation": "Notation",
-        "notation-info": "Cliquer sur le {{pen}} sur les breaks ci-dessous pour voir les notes.",
+        "notation-info": "Touche {{pen}} sur un break pour voir ses notes.",
         "highlighted-break": "Break à la une",
         "muted-instruments": "Certains instruments sont coupés.",
-        "unmute-all": "Tout réactiver"
+        "unmute-all": "Tout réactiver",
+        "show-other-breaks_one": "Voir l’autre break, que ce groupe ne joue pas",
+        "show-other-breaks_other": "Voir les {{count}} autres breaks, que ce groupe ne joue pas",
+        "hide-other-breaks": "Masquer les breaks que ce groupe ne joue pas"
     },
     "highlighted-breaks": {
-        "title": "Breaks à la une"
+        "title": "Breaks à la une",
+        "all": "Tous",
+        "origin": "Break du morceau",
+        "any-tune": "Break à placer dans n’importe quel morceau, du recueil",
+        "also-in": "Le même break se trouve aussi dans"
     },
     "pattern-length-picker": {
         "length": "Longueur : {{length}}"
@@ -299,7 +319,6 @@
     "overview": {
         "listen": "Écouter",
         "compose": "Composer",
-        "home": "Accueil",
         "gestes": "Gestes"
     },
     "pattern-list-filter": {
@@ -307,7 +326,8 @@
     },
     "tune-list": {
         "add-favorite": "Ajouter aux favoris",
-        "remove-favorite": "Retirer des favoris"
+        "remove-favorite": "Retirer des favoris",
+        "home": "Changer de groupe"
     },
     "maestration-signs": {
         "title": "Gestes"
@@ -344,5 +364,48 @@
     },
     "upbeat-picker": {
         "upbeat": "Levée : {{upbeat}}"
+    },
+    "share-tune": {
+        "title": "Partager « {{tuneName}} »",
+        "author": "Ton nom ou pseudo (facultatif)",
+        "speed": "Tempo : {{speed}} BPM",
+        "send": "Envoyer…",
+        "copy": "Copier le lien",
+        "copied": "Lien copié",
+        "copy-failed": "La copie a été refusée. Sélectionne le lien ci-dessus et copie-le.",
+        "link": "Lien de partage",
+        "help": "Le lien contient tout le morceau, tel qu’il est maintenant. Si tu le modifies, partage-le à nouveau.",
+        "message": "Écoute « {{tuneName}} » :",
+        "message-author": "Écoute « {{tuneName}} », de {{author}} :"
+    },
+    "shared-tune": {
+        "by": "Partagé par {{author}}",
+        "intro": "On a partagé ce morceau avec toi.",
+        "add": "Ajouter à mes morceaux",
+        "added": "« {{tuneName}} » est dans tes morceaux.",
+        "open": "Ouvrir dans Composer",
+        "invalid": "Ce lien de partage est incomplet ou abîmé. Demande à la personne de te le renvoyer."
+    },
+    "theme-toggle": {
+        "light": "Passer en mode clair",
+        "dark": "Passer en mode sombre"
+    },
+    "listen": {
+        "back": "Choisir un morceau"
+    },
+    "listen-home": {
+        "breaks": "Breaks",
+        "more-breaks_one": "Il y en a encore {{count}}. Précise ta recherche pour le voir.",
+        "more-breaks_other": "Il y en a encore {{count}}. Précise ta recherche pour les voir.",
+        "title": "Écouter",
+        "search": "Chercher un morceau ou un break…",
+        "tune-count_one": "{{count}} morceau",
+        "tune-count_other": "{{count}} morceaux",
+        "favorites": "Mes favoris",
+        "results": "Résultats",
+        "choose": "Choisis un groupe pour voir ses morceaux.",
+        "break-collections": "Breaks pour tous les morceaux",
+        "no-results": "Aucun morceau ni break ne porte ce nom.",
+        "no-favorites": "Pas encore de favori. Touche l’étoile sur la page d’un morceau pour le retrouver ici."
     }
 }

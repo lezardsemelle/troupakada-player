@@ -8,7 +8,9 @@
 	import { DragType, PatternDragData, setDragData } from "../services/draggable";
 	import PatternPlayerDialog from "./pattern-player/pattern-player-dialog.vue";
 	import { clone, useRefWithOverride } from "../utils";
-	import { computed, defineComponent, h, onBeforeUnmount, ref } from "vue";
+	import { computed, defineComponent, h, onBeforeUnmount, ref, watch } from "vue";
+	import { closeOnBack } from "../services/router";
+	import { isEqual } from "lodash-es";
 	import { injectStateRequired } from "../services/state";
 	import { showConfirm } from "./utils/alert";
 	import vTooltip from "./utils/tooltip";
@@ -33,6 +35,8 @@
 		draggable?: any;
 		dragEffect?: DataTransfer['dropEffect'];
 		showEditorDialog?: boolean | undefined;
+		/** Remplace le nom du morceau et celui du break */
+		label?: { title: string; subtitle: string };
 	}>(), {
 		readonly: false,
 		dragEffect: "copy",
@@ -73,14 +77,39 @@
 
 	const isCustomPattern = computed(() => !defaultTunes.getPattern(props.tuneName, props.patternName));
 
+	// Sans adresse propre (Composer, page de partage, breaks à la une), la grille se ferme aussi avec le bouton retour
+	let stopCloseOnBack: ReturnType<typeof closeOnBack> | undefined;
+	watch(showEditorDialog, (show) => {
+		if (props.showEditorDialog !== undefined)
+			return;
+
+		if (show) {
+			stopCloseOnBack = closeOnBack(() => {
+				stopCloseOnBack = undefined;
+				showEditorDialog.value = false;
+			});
+		} else {
+			stopCloseOnBack?.();
+			stopCloseOnBack = undefined;
+		}
+	});
+
+	onBeforeUnmount(() => {
+		stopCloseOnBack?.({ leavePage: true });
+	});
+
 	const editPattern = () => {
 		showEditorDialog.value = true;
 	};
 
-	const playerPlaybackSettings = computed(() => ({
-		...playbackSettings.value,
-		loop: pattern.value?.loop || playbackSettings.value.loop
-	}));
+	const playerPlaybackSettings = computed<PlaybackSettings>((oldValue) => {
+		const newValue = {
+			...playbackSettings.value,
+			loop: pattern.value?.loop || playbackSettings.value.loop
+		};
+		// Mêmes réglages dans un nouvel objet : ne pas recharger le lecteur, qui se relancerait s'il est en train de s'arrêter
+		return isEqual(oldValue, newValue) ? oldValue! : newValue;
+	});
 
 	const rawPattern = computed<RawPatternWithUpbeat>(() => {
 		if (!pattern.value) {
@@ -153,10 +182,10 @@
 <template>
 	<div class="bb-pattern-placeholder" :class="[{ dragging }, `drag-effect-${dragEffect}`]" :draggable="draggable ? 'true' : 'false'" @dragstart="handleDragStart($event)" @dragend="handleDragEnd($event)" ref="containerRef">
 		<div class="card pattern-button">
-			<span class="tune-name">{{getLocalizedDisplayName(state.tunes[tuneName].displayName || tuneName)}}</span>
+			<span class="tune-name">{{label ? label.title : getLocalizedDisplayName(state.tunes[tuneName].displayName || tuneName)}}</span>
 			<br>
 			<span class="pattern-name">
-				{{getLocalizedDisplayName(state.tunes[tuneName].patterns[patternName].displayName || patternName)}}
+				{{label ? label.subtitle : getLocalizedDisplayName(state.tunes[tuneName].patterns[patternName].displayName || patternName)}}
 				<fa v-if="isCustomPattern" icon="star" v-tooltip="i18n.t('pattern-placeholder.user-created-tooltip')"/>
 			</span>
 		</div>

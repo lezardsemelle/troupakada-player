@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { allInstruments, appendSongPart } from "../../state/song";
+	import { allInstruments, appendSongPart, getEffectiveSongLength } from "../../state/song";
 	import PatternList from "./pattern-list.vue";
 	import { PatternPlaceholderItem } from "../pattern-placeholder.vue";
 	import { scrollToElement } from "../../services/utils";
@@ -13,6 +13,7 @@
 	import { clone, useRefWithOverride } from "../../utils";
 	import HybridSidebar from "../utils/hybrid-sidebar.vue";
 	import { useI18n } from "../../services/i18n";
+	import { useMaxBreakpoint } from "../../services/bootstrap";
 
 	const props = defineProps<{
 		history: History;
@@ -71,6 +72,10 @@
 		state.value.playbackSettings = clone(playbackSettings.value);
 	}, { deep: true });
 
+	const patternListRef = ref<InstanceType<typeof PatternList>>();
+	const isSidebarHidden = useMaxBreakpoint("sm");
+	const isEmpty = computed(() => !song.value || getEffectiveSongLength(song.value, state.value) === 0);
+
 	const patternClick = async (tuneName: string, patternName: string) => {
 		const song = state.value.songs[songIdx.value];
 		if(!song)
@@ -87,6 +92,7 @@
 	<div class="bb-compose" ref="containerRef">
 		<HybridSidebar v-model:isExpanded="isSidebarExpanded" :toggleContainer="sidebarToggleContainer">
 			<PatternList
+				ref="patternListRef"
 				v-slot="slotProps"
 				v-model:expandTune="expandTune"
 				v-model:editPattern="editPattern"
@@ -103,6 +109,14 @@
 		</HybridSidebar>
 
 		<div class="bb-compose-song-player">
+			<div v-if="isEmpty" class="bb-compose-start">
+				<h2>{{i18n.t("compose.start-title")}}</h2>
+				<p>{{i18n.t("compose.start-tune")}}</p>
+				<p>{{i18n.t("compose.start-song")}}</p>
+				<button type="button" class="btn btn-primary" @click="patternListRef?.createTune()"><fa icon="plus"/>{{" "}}{{i18n.t("pattern-list.create-tune")}}</button>
+				<button v-if="isSidebarHidden" type="button" class="btn btn-secondary" @click="isSidebarExpanded = true"><fa icon="bars"/>{{" "}}{{i18n.t("compose.start-list")}}</button>
+			</div>
+
 			<SongPlayer v-model:songIdx="songIdx" v-model:isDraggingPattern="isDraggingPattern">
 				<template v-slot:toolbar-right>
 					<HistoryPicker :history="history" v-model:importData="importData" />
@@ -122,6 +136,31 @@
 			flex-grow: 1;
 			min-height: 0;
 			width: 0;
+			display: flex;
+			flex-direction: column;
+			overflow-y: auto;
+
+			> .bb-song-player {
+				flex: 1 0 auto;
+				min-width: 0;
+			}
+		}
+
+		.bb-compose-start {
+			padding: 1.2em 1.2em 0;
+			max-width: 740px;
+
+			h2 {
+				font-size: 1.25rem;
+			}
+
+			p {
+				margin-bottom: 0.5rem;
+			}
+
+			.btn {
+				margin: 0.25rem 0.5rem 0.25rem 0;
+			}
 		}
 
 		.bb-pattern-list-tunes {

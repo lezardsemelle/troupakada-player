@@ -49,3 +49,22 @@ h1,h2,h3,h4,h5,h6,.popover-header {
 .bb-inline-list-group-item {
 	margin-right: 5px;
 }
+
+/* Le bleu des boutons à contour est trop sombre pour être lu sur fond noir */
+[data-bs-theme="dark"] .btn-outline-primary {
+	--bs-btn-color: var(--bs-link-color);
+	--bs-btn-border-color: var(--bs-link-color);
+}
+
+/* Au doigt, les icônes casque et haut-parleur sont trop petites pour être touchées sans se tromper */
+@media (pointer: coarse), (max-width: 767.98px) {
+	.bb-headphones-button, .bb-mute-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 40px;
+		min-height: 36px;
+		font-size: 1.25em;
+		vertical-align: middle;
+	}
+}

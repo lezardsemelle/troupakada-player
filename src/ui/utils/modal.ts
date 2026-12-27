@@ -70,7 +70,8 @@ export function useModal(modalRef: Ref<HTMLElement | undefined>, { onShown, onHi
 			newRef.style.zIndex = `${zIndex}`;
 			((modal.value as any)._backdrop._element as HTMLElement).style.zIndex = `${zIndex - 1}`;
 
-			const stackLevel = existingModals.length;
+			// Une fenêtre en train de se fermer (ex. le nom du nouveau morceau) ne compte pas
+			const stackLevel = existingModals.filter((el) => el.classList.contains("show")).length;
 			const content = newRef.querySelector<HTMLElement>(".modal-dialog");
 			if (content) {
 				content.style.padding = `${20*stackLevel}px ${40*stackLevel}px`;
@@ -81,6 +82,11 @@ export function useModal(modalRef: Ref<HTMLElement | undefined>, { onShown, onHi
 			newRef.addEventListener('hidden.bs.modal', handleHidden);
 
 			onCleanup(() => {
+				// Fenêtre retirée sans passer par hide() (bouton retour) : rendre le défilement à la page
+				if ((modal.value as any)._isShown && ![...document.querySelectorAll(".modal.show")].some((el) => el !== newRef)) {
+					document.body.classList.remove("modal-open");
+					(modal.value as any)._scrollBar.reset();
+				}
 				modal.value!.dispose();
 				modal.value = undefined;
 				newRef.removeEventListener('shown.bs.modal', handleShown);

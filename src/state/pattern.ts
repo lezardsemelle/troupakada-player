@@ -239,7 +239,7 @@ export function patternFromCompressed(encodedPatternObject: CompressedPattern, o
 
 				case '@': {
 					const toInstr = encoded.substr(1, 2) as Instrument;
-					encoded = applyDiffString(pattern2str(ret[toInstr] || [ ], ret.length*ret.time), encoded.substr(3), ret.length*ret.time + ret.upbeat);
+					encoded = applyDiffString(pattern2str(ret[toInstr] || [ ], ret.length*ret.time + ret.upbeat), encoded.substr(3), ret.length*ret.time + ret.upbeat);
 					break;
 				}
 			}

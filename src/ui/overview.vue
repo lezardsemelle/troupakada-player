@@ -3,11 +3,13 @@
 	import { ref, watch } from "vue";
 	import Update from "./update.vue";
 	import Help from "./help/help.vue";
+	import ThemeToggle from "./help/theme-toggle.vue";
 	import Listen from "./listen/listen.vue";
 	import Home from "./home/home.vue";
 	import Gestes from "./gestes/gestes.vue";
 	import { History } from "../services/history";
 	import { Route, useRouter } from "../services/router";
+	import SharedTune from "./share/shared-tune.vue";
 	import Compose from "./compose/compose.vue";
 	import { useRefWithOverride } from "../utils";
 	import { useI18n } from "../services/i18n";
@@ -32,6 +34,14 @@
 		emit("update:route", route.value);
 	}, { deep: true, immediate: true });
 
+	// Depuis un morceau d'Écouter, l'onglet ramène à la page d'arrivée
+	const openListen = () => {
+		if (route.value.tab === "listen")
+			route.value = { tab: "listen" };
+		else
+			route.value = { tab: "listen", tuneName: route.value.tab === "compose" ? route.value.tuneName : undefined };
+	};
+
 	const history = new History(props.storage);
 
 	const sidebarToggleContainer = ref<HTMLElement>();
@@ -46,13 +56,13 @@
 		<Update />
 
 		<span class="bb-overview-help">
-			<Help />
+			<ThemeToggle />
+			<Help @about="route = { tab: 'home' }" />
 		</span>
 
 		<div class="nav nav-tabs">
 			<span class="bb-sidebar-toggle-container" ref="sidebarToggleContainer"></span>
-			<span class="nav-item"><a class="nav-link" :class="{ active: route.tab === 'home' }" href="javascript:" @click="route.tab = 'home'">{{i18n.t('overview.home')}}</a></span>
-			<span class="nav-item"><a class="nav-link" :class="{ active: route.tab === 'listen' }" href="javascript:" @click="route.tab = 'listen'">{{i18n.t('overview.listen')}}</a></span>
+			<span class="nav-item"><a class="nav-link" :class="{ active: route.tab === 'listen' }" href="javascript:" @click="openListen()">{{i18n.t('overview.listen')}}</a></span>
 			<span class="nav-item"><a class="nav-link" :class="{ active: route.tab === 'compose' }" href="javascript:" @click="route.tab = 'compose'">{{i18n.t('overview.compose')}}</a></span>
 			<span class="nav-item"><a class="nav-link" :class="{ active: route.tab === 'gestes' }" href="javascript:" @click="route.tab = 'gestes'">{{i18n.t('overview.gestes')}}</a></span>
 		</div>
@@ -64,6 +74,14 @@
 
 			<template v-if="route.tab === 'gestes'">
 				<Gestes />
+			</template>
+
+			<template v-if="route.tab === 'shared'">
+				<SharedTune
+					:data="route.sharedTune"
+					:history="history"
+					@open="route = { tab: 'compose', tuneName: $event }"
+				/>
 			</template>
 
 			<template v-if="route.tab === 'listen'">
@@ -105,13 +123,20 @@
 			position: absolute;
 			top: 0.5em;
 			right: 1em;
+			display: flex;
 		}
 
 		> .nav {
 			padding: 1em 1em 0 1em;
 
 			@media (max-width: 767.98px) {
-				padding: 0.5em 0.5em 0 0.5em;
+				/* À droite, la place des boutons d'affichage et d'aide, sinon ils recouvrent le dernier onglet */
+				padding: 0.5em 6.5em 0 0.5em;
+
+				.nav-link {
+					padding-left: 0.3em;
+					padding-right: 0.3em;
+				}
 			}
 		}
 

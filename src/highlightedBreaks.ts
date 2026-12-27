@@ -1,4 +1,9 @@
 import defaultTunes from "./defaultTunes";
+import { isBreakInCategory } from "./breakGroups";
+import { patternEquals } from "./state/pattern";
+import type { Category } from "./config";
+import { getLocalizedDisplayName } from "./services/i18n";
+import { isDraftTune } from "./troupakadaTunes";
 import rawHighlightedBreaks from "./highlightedBreaks.json";
 
 /**
@@ -41,4 +46,32 @@ export const highlightedBreaks: HighlightedBreak[] = (rawHighlightedBreaks as Hi
  * de la liste ni du nom personnalisé, seulement de la référence morceau/break elle-même. */
 export function getHighlightedBreakKey(entry: Pick<HighlightedBreak, "tuneName" | "patternName">): string {
 	return `${entry.tuneName}//${entry.patternName}`;
+}
+
+/** Les breaks d'un groupe et ceux communs à tous (voir breakGroups.ts). Hors d'un groupe (RoR, tous les morceaux...), tous les breaks. */
+export function getHighlightedBreaks(category?: Category): HighlightedBreak[] {
+	return highlightedBreaks.filter(({ tuneName, patternName }) => isBreakInCategory(tuneName, patternName, category));
+}
+
+export function getHighlightedBreakName({ name, tuneName, patternName }: HighlightedBreak): string {
+	return name || getLocalizedDisplayName(defaultTunes[tuneName].patterns[patternName].displayName || patternName);
+}
+
+export function getTuneDisplayName(tuneName: string): string {
+	return getLocalizedDisplayName(defaultTunes[tuneName].displayName || tuneName);
+}
+
+/** "Breaks Généraux", "Spéciaux" et "Criés" : des recueils RoR de breaks à placer dans n'importe quel morceau, pas des morceaux. */
+export const BREAK_COLLECTIONS: readonly string[] = defaultTunes.firstInSorting;
+
+export function isBreakCollection(tuneName: string): boolean {
+	return BREAK_COLLECTIONS.includes(tuneName);
+}
+
+/** Les autres morceaux où se trouve exactement le même break, sous le même nom ou un autre. */
+export function getOtherTunesWithBreak({ tuneName, patternName }: Pick<HighlightedBreak, "tuneName" | "patternName">): string[] {
+	const pattern = defaultTunes[tuneName].patterns[patternName];
+	return Object.keys(defaultTunes).filter((otherName) => otherName !== tuneName
+		&& !isDraftTune(otherName)
+		&& Object.values(defaultTunes[otherName].patterns).some((otherPattern) => patternEquals(pattern, otherPattern)));
 }

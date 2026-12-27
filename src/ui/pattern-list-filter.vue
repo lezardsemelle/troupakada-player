@@ -3,7 +3,7 @@
 	import { tuneIsInCategory } from "../state/tune";
 	import config, { Category } from "../config";
 	import { computed } from "vue";
-	import { useI18n } from "../services/i18n";
+	import { getLocalizedDisplayName, useI18n } from "../services/i18n";
 	import { isFavorite } from "../services/favorites";
 
 	export interface Filter {
@@ -13,10 +13,15 @@
 
 	export const DEFAULT_FILTER: Filter = { text: "", cat: "troupakada" };
 
+	/** Pour trouver « Xangô » en tapant « xango ». */
+	export function normalizeText(text: string): string {
+		return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+	}
+
 	function textIsInTuneName(state: State, name: string, text: string): boolean {
 		const tune = state.tunes[name];
-		const toSearch = [...tune.displayName ? [tune.displayName] : [], name];
-		return toSearch.some(s => s.toLowerCase().indexOf(text) != -1);
+		const toSearch = [...tune.displayName ? [tune.displayName] : [], getLocalizedDisplayName(tune.displayName || name), name];
+		return toSearch.some(s => normalizeText(s).includes(text));
 	}
 
 	export function filterPatternList(state: State, params?: Filter | null): string[] {
@@ -24,7 +29,7 @@
 
 		const ret: string[] = [ ];
 		const tuneNames = getSortedTuneList(state);
-		const text = params && params.text.trim().toLowerCase() || "";
+		const text = normalizeText(params.text.trim());
 		for(let i = 0; i < tuneNames.length; i++) {
 			const isInCat = params.cat === "favorites" ? isFavorite(tuneNames[i]) : tuneIsInCategory(state.tunes[tuneNames[i]], params.cat);
 			if(text ? textIsInTuneName(state, tuneNames[i], text) : isInCat)

@@ -44,6 +44,10 @@
 		"untitled-song": "Untitled song {{no}}"
 	},
 	"compose": {
+		"start-title": "Where to start?",
+		"start-tune": "To invent a tune, create it: a grid opens, tap a cell to choose the stroke.",
+		"start-song": "To chain tunes and breaks, open a tune in the list and tap + on what you want to add.",
+		"start-list": "Show the list",
 		"add-to-song-tooltip": "Add to song"
 	},
 	"history-picker": {
@@ -105,7 +109,8 @@
 		"rename-tune": "Rename tune",
 		"copy-tune": "Copy tune",
 		"remove-tune": "Remove tune",
-		"create-tune": "New tune"
+		"create-tune": "New tune",
+		"share-tune": "Share this tune"
 	},
 	"rename-pattern-dialog": {
 		"empty-name-error": "Please enter a new name for the break.",
@@ -165,6 +170,7 @@
 		"all-instruments-drop": "(All)"
 	},
 	"help": {
+		"about": "About this player",
 		"user-manual": "User manual",
 		"report-problem": "Report a problem",
 		"download": "Download {{appName}}",
@@ -181,6 +187,8 @@
 		"download-mp3": "Download as MP3"
 	},
 	"tune-info": {
+		"about": "About this tune",
+		"about-breaks": "About these breaks",
 		"notation": "Notation",
 		"notation-info": "Click on the {{pen}} on the breaks below to see the notes.",
 		"tune-sheet-pdf": "Tune sheet (PDF)",
@@ -189,10 +197,17 @@
 		"download-mp3": "Download as MP3",
 		"highlighted-break": "Featured break",
 		"muted-instruments": "Some instruments are muted.",
-		"unmute-all": "Unmute all"
+		"unmute-all": "Unmute all",
+		"show-other-breaks_one": "Show the other break, which this group does not play",
+		"show-other-breaks_other": "Show the {{count}} other breaks, which this group does not play",
+		"hide-other-breaks": "Hide the breaks that this group does not play"
 	},
 	"highlighted-breaks": {
-		"title": "Featured breaks"
+		"title": "Featured breaks",
+		"all": "All",
+		"origin": "Break of the tune",
+		"any-tune": "Break that fits any tune, from the collection",
+		"also-in": "The same break is also in"
 	},
 	"pattern-length-picker": {
 		"length": "Length: {{length}}"
@@ -264,7 +279,6 @@
 	"overview": {
 		"listen": "Listen",
 		"compose": "Compose",
-		"home": "Home",
 		"gestes": "Gestures"
 	},
 	"pattern-list-filter": {
@@ -272,7 +286,8 @@
 	},
 	"tune-list": {
 		"add-favorite": "Add to favorites",
-		"remove-favorite": "Remove from favorites"
+		"remove-favorite": "Remove from favorites",
+		"home": "Change group"
 	},
 	"maestration-signs": {
 		"title": "Gestures"
@@ -343,6 +358,50 @@
 		"category-western": "Western music",
 		"category-cultural-appropriation": "Cultural appropriation",
 		"stroke-volume-defaults": "Defaults",
-		"stroke-volume-shitty": "Shitty speakers"
+		"stroke-volume-shitty": "Shitty speakers",
+		"category-ror": "RoR (Rhythms of Resistance)"
+	},
+	"share-tune": {
+		"title": "Share “{{tuneName}}”",
+		"author": "Your name or nickname (optional)",
+		"speed": "Tempo: {{speed}} BPM",
+		"send": "Send…",
+		"copy": "Copy link",
+		"copied": "Link copied",
+		"copy-failed": "Copying was refused. Select the link above and copy it.",
+		"link": "Share link",
+		"help": "The link contains the whole tune as it is now. If you change it, share it again.",
+		"message": "Listen to “{{tuneName}}”:",
+		"message-author": "Listen to “{{tuneName}}” by {{author}}:"
+	},
+	"shared-tune": {
+		"by": "Shared by {{author}}",
+		"intro": "Someone shared this tune with you.",
+		"add": "Add to my tunes",
+		"added": "“{{tuneName}}” is in your tunes.",
+		"open": "Open in Compose",
+		"invalid": "This share link is incomplete or damaged. Ask the person to send it again."
+	},
+	"theme-toggle": {
+		"light": "Switch to light mode",
+		"dark": "Switch to dark mode"
+	},
+	"listen": {
+		"back": "Choose a tune"
+	},
+	"listen-home": {
+		"breaks": "Breaks",
+		"more-breaks_one": "There is {{count}} more. Refine your search to see it.",
+		"more-breaks_other": "There are {{count}} more. Refine your search to see them.",
+		"title": "Listen",
+		"search": "Search for a tune or a break…",
+		"tune-count_one": "{{count}} tune",
+		"tune-count_other": "{{count}} tunes",
+		"favorites": "My favorites",
+		"results": "Results",
+		"choose": "Choose a group to see its tunes.",
+		"break-collections": "Breaks for any tune",
+		"no-results": "No tune or break has this name.",
+		"no-favorites": "No favorite yet. Tap the star on a tune’s page to find it here."
 	}
 }
